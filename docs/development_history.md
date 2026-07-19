@@ -4,6 +4,16 @@
 
 ## 2026-07-20
 
+### GitHub Pagesへの自動デプロイ構成
+
+- `main`ブランチへのpushと手動実行を契機とするGitHub Actionsワークフローを追加した．
+- GitHub ActionsではNode.js 24とnpmを使用し，`npm ci`，`npm run build`の順に実行する構成とした．
+- ビルド成果物`dist/`をGitHub Pages用artifactとしてアップロードし，`github-pages`環境へデプロイする構成とした．
+- ワークフローへ`contents: read`，`pages: write`，`id-token: write`の権限を設定した．
+- 同時デプロイを制御するため，GitHub Pages用のconcurrency設定を追加した．
+- Viteのベースパスがリポジトリ名に対応する`/codex-reverse-guide/`であることを確認した．
+- READMEへ，GitHub側の初回設定，公開操作，公開URL，状態確認方法を追記した．
+
 ### React，TypeScript，Viteプロジェクトの初期構築
 
 - リポジトリ直下へ，npmを使用するReact，TypeScript，Viteの最小構成を追加した．
