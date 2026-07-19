@@ -4,6 +4,25 @@
 
 ## 2026-07-20
 
+### React，TypeScript，Viteプロジェクトの初期構築
+
+- リポジトリ直下へ，npmを使用するReact，TypeScript，Viteの最小構成を追加した．
+- TypeScriptの厳格な型検査と，ESLintによるコード検査を設定した．
+- GitHub Pagesのプロジェクトサイトを想定し，Viteのベースパスを`/codex-reverse-guide/`に設定した．
+- ページタイトル，ヘッダー，メイン領域，フッターを備えた日本語の仮トップページを追加した．
+- PCとスマートフォンで読みやすいレスポンシブレイアウトと，基本的なキーボードフォーカス表示を追加した．
+- 検索機能，外部UIライブラリ，バックエンド，データベース，OpenAI APIは追加していない．
+- READMEのクイックスタートを，実際のローカル起動および品質確認手順へ更新した．
+
+### 今回追加した主な構成
+
+- `package.json`とTypeScript，Vite，ESLintの設定
+- `index.html`
+- `src/main.tsx`
+- `src/App.tsx`
+- `src/index.css`
+- `.gitignore`
+
 ### 初期方針と第1版仕様の策定
 
 - 「Codex逆引きナビ」の目的，対象利用者，第1版の機能範囲を定義した．
