@@ -4,6 +4,13 @@
 
 ## 2026-07-20
 
+### GitHub Pages workflowのNode.js 24対応
+
+- GitHub Pages関連ActionをNode.js 24対応版へ更新した．
+- `actions/configure-pages`をv6，`actions/upload-pages-artifact`をv5，`actions/deploy-pages`をv5へ更新した．
+- Pagesサイトが未有効の場合に`Get Pages site failed`となることと，GitHubの設定画面で`Source`を`GitHub Actions`にする解決手順をREADMEへ追記した．
+- `enablement: true`は通常の`GITHUB_TOKEN`以外のトークンを必要とするため，秘密情報と権限を増やさない方針から採用しないことを明記した．
+
 ### GitHub Pagesへの自動デプロイ構成
 
 - `main`ブランチへのpushと手動実行を契機とするGitHub Actionsワークフローを追加した．

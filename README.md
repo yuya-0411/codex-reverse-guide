@@ -54,6 +54,12 @@ https://<GitHubユーザー名>.github.io/codex-reverse-guide/
 
 初回デプロイ後，反映まで数分かかる場合があります．失敗した場合は，`Actions`タブの`Deploy to GitHub Pages`ワークフローで，buildとdeployのログを確認してください．
 
+### 初回公開時のエラー
+
+`Configure GitHub Pages`で`Get Pages site failed`または`Not Found`と表示された場合は，リポジトリのPagesサイトがまだ有効化されていません．`Settings`の`Pages`を開き，`Build and deployment`の`Source`を`GitHub Actions`に設定してから，失敗したworkflowを再実行してください．
+
+`actions/configure-pages`の`enablement: true`による自動有効化には，通常の`GITHUB_TOKEN`とは別のPersonal Access TokenまたはGitHub Appトークンが必要です．このプロジェクトでは秘密情報と権限を増やさないため，自動有効化は使用しません．
+
 ## 第1版の主な機能
 
 - キーワード検索とカテゴリ選択
