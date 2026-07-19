@@ -34,6 +34,26 @@ npm run build
 
 ビルド結果は`dist/`へ出力されます．ViteのベースパスはGitHub Pagesのプロジェクトサイト`/codex-reverse-guide/`に設定しています．
 
+## GitHub Pagesへの公開
+
+このリポジトリは，`main`ブランチへのpushを契機にGitHub Actionsでビルドし，GitHub Pagesへ公開する構成です．
+
+初回公開前に，GitHubのリポジトリ画面で次の設定を行います．
+
+1. `Settings`の`Pages`を開く．
+2. `Build and deployment`の`Source`で`GitHub Actions`を選ぶ．
+3. 必要に応じて，`Settings`の`Environments`にある`github-pages`環境で，デプロイ元を`main`ブランチに制限する．
+
+設定後，確認済みの変更を人間がcommitし，`main`ブランチへpushします．`.github/workflows/deploy-pages.yml`が`npm ci`と`npm run build`を実行し，`dist/`をGitHub Pagesへデプロイします．進行状況はリポジトリの`Actions`タブで確認できます．
+
+公開URLは次の形式です．`<GitHubユーザー名>`をリポジトリ所有者のユーザー名またはOrganization名へ置き換えてください．
+
+```text
+https://<GitHubユーザー名>.github.io/codex-reverse-guide/
+```
+
+初回デプロイ後，反映まで数分かかる場合があります．失敗した場合は，`Actions`タブの`Deploy to GitHub Pages`ワークフローで，buildとdeployのログを確認してください．
+
 ## 第1版の主な機能
 
 - キーワード検索とカテゴリ選択
