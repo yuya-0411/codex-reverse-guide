@@ -8,13 +8,14 @@
 
 | ファイル | 役割 |
 | --- | --- |
-| `src/types/recipe.ts` | 逆引き項目，カテゴリ，実例，出典，用語のTypeScript型 |
+| `src/types/recipe.ts` | 逆引き項目，カテゴリ，実例，出典，用語，類義語のTypeScript型 |
 | `src/data/recipes.json` | 逆引き項目 |
 | `src/data/categories.json` | カテゴリマスター |
 | `src/data/glossary.json` | 画面や文書で使う用語 |
+| `src/data/synonyms.json` | 検索で共通利用する表記揺れと類義語のグループ |
 | `scripts/validate-data.mjs` | JSONの実行時検証 |
 
-`npm run validate:data`で3つのJSONを検証する．`npm run build`も最初に同じ検証を実行するため，不正なデータは公開ビルドへ進まない．
+`npm run validate:data`で4つのJSONを検証する．`npm run build`も最初に同じ検証を実行するため，不正なデータは公開ビルドへ進まない．
 
 ## 3．設計原則
 
@@ -42,6 +43,9 @@ CodexRecipe
 
 GlossaryEntry
  └─ relatedIds[] -> GlossaryEntry.id
+
+SynonymGroup
+ └─ terms[]
 ```
 
 カテゴリは独立したマスターとして管理し，逆引き項目の`category`からIDで参照する．第1版は単一カテゴリとし，複数カテゴリが必要になった場合は互換性と移行方法を定めてから変更する．
@@ -94,6 +98,12 @@ GlossaryEntry
 - `aliases`：検索や移行に使う別名．
 - `extensions`：任意の将来拡張領域．
 
+### 6.1 類義語
+
+`SynonymGroup`は，一つの概念として検索する語をまとめる．`id`は全グループで一意な小文字英数字とハイフンの値とし，`terms`には正規化後も異なる語を2件以上指定する．同じ正規化済み語を複数グループへ重複登録してはならない．
+
+複数項目で共通する表記揺れや類義語は`synonyms.json`へ記録する．特定項目だけの別名は`CodexRecipe.aliases`へ残す．類義語グループを特定のrecipe IDへ結合しないため，将来の項目追加でも同じ語彙を再利用できる．
+
 ## 7．実例
 
 `RecipeExample`は`kind`による判別unionである．事実と構想を同じ形で扱わない．
@@ -132,8 +142,8 @@ GlossaryEntry
 
 `scripts/validate-data.mjs`は，少なくとも次を検出する．
 
-- 3つのJSONの構文エラー．
-- 逆引き項目，カテゴリ，用語，および各項目内のID重複．
+- 4つのJSONの構文エラー．
+- 逆引き項目，カテゴリ，用語，類義語グループ，および各項目内のID重複．
 - 必須文字列，必須配列，boolean値の欠落または型違い．
 - 存在しないカテゴリ参照と用語参照．
 - `status`，`difficulty`，`riskLevel`，`kind`などの不正な列挙値．
@@ -143,12 +153,15 @@ GlossaryEntry
 - `official`または`verified`項目の最終検証日欠落．
 - `official`項目の確認済み公式出典欠落．
 - 実例種別ごとの必須項目欠落．
+- 類義語グループの語数不足，空文字，正規化後の語の重複．
 
-検証成功時は，逆引き項目，カテゴリ，用語の件数を表示する．失敗時はすべての検出結果を表示し，終了コード1を返す．
+検証成功時は，逆引き項目，カテゴリ，用語，類義語グループの件数を表示する．失敗時はすべての検出結果を表示し，終了コード1を返す．
 
 ## 10．検索用データ
 
-第1版のキーワード検索対象は，`title`，`summary`，`keywords`，`aliases`とする．元データは保持し，検索時にUnicode正規化，英字の小文字化，空白の統一を行う．日本語の形態素解析は第1版の必須要件としない．
+第1版のキーワード検索対象は，`title`，`keywords`，`aliases`，`summary`，`steps`，`examples`とする．手順はタイトル，説明，コマンドを，実例は共通のタイトルと概要に加えて，種別ごとの状況，結果，条件，制約を検索する．元データは保持し，検索時にUnicode NFKC正規化，英字の小文字化，前後空白の除去，連続空白の統一，ハイフン，アンダースコア，一部の記号の区切り化を行う．空白を除いた比較によって`ROS2`と`ROS 2`のような表記も一致させる．
+
+共通類義語は`synonyms.json`で検索時に展開し，項目固有の`aliases`と併用する．フィールド重みは`title: 5`，`keywords: 4`，`aliases: 4`，`summary: 2`，`steps: 1`，`examples: 1`とする．完全一致，前方一致，部分一致，軽度の編集距離によるあいまい一致に段階的な加点を行い，すべての入力語が一致した項目を合計関連度の降順で表示する．0件時の近似候補は，一部の入力語の一致と文字bigramの類似度から最大5件を選ぶ．日本語の形態素解析や意味ベクトル検索は第1版の必須要件としない．
 
 絞り込みには`category`，`difficulty`，`riskLevel`，`status`，`surfaces`，`outputs[].label`を使用する．同じフィルタ内はOR，異なるフィルタと検索語の間はANDとして扱う．フィルタ用の値をJSONへ重複して追加せず，既存フィールドから選択肢を生成する．
 

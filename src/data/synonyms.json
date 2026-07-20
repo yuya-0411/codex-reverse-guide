@@ -1,0 +1,74 @@
+[
+  {
+    "id": "ros-2",
+    "terms": ["ROS2", "ROS 2"]
+  },
+  {
+    "id": "bug",
+    "terms": ["バグ", "不具合", "エラー", "動かない", "直らない"]
+  },
+  {
+    "id": "documentation",
+    "terms": ["README", "リードミー", "説明書", "ドキュメント"]
+  },
+  {
+    "id": "web-app",
+    "terms": ["Webアプリ", "ウェブアプリ", "Web application", "Webサイト"]
+  },
+  {
+    "id": "deployment",
+    "terms": ["デプロイ", "公開", "リリース", "deploy"]
+  },
+  {
+    "id": "pull-request",
+    "terms": ["Pull Request", "PR", "プルリクエスト", "プルリク", "レビュー依頼"]
+  },
+  {
+    "id": "github-actions",
+    "terms": ["GitHub Actions", "Actions", "workflow", "ワークフロー", "CI"]
+  },
+  {
+    "id": "commit",
+    "terms": ["commit", "コミット", "変更を記録"]
+  },
+  {
+    "id": "docker",
+    "terms": ["Docker", "コンテナ", "コンテナ化", "Dockerfile"]
+  },
+  {
+    "id": "test",
+    "terms": ["テスト", "試験", "検証", "test"]
+  },
+  {
+    "id": "refactoring",
+    "terms": ["リファクタリング", "コード整理", "refactor", "可読性改善"]
+  },
+  {
+    "id": "codex-cli",
+    "terms": ["Codex CLI", "コマンドライン", "ターミナル", "terminal"]
+  },
+  {
+    "id": "codex-app",
+    "terms": ["Codex App", "デスクトップアプリ", "desktop app"]
+  },
+  {
+    "id": "agents-md",
+    "terms": ["AGENTS.md", "Codex向け指示", "repository instructions", "開発規約"]
+  },
+  {
+    "id": "skill",
+    "terms": ["Skill", "スキル", "再利用手順", "workflow package"]
+  },
+  {
+    "id": "mcp",
+    "terms": ["MCP", "Model Context Protocol", "外部ツール連携", "コネクタ"]
+  },
+  {
+    "id": "github-pages",
+    "terms": ["GitHub Pages", "Pages", "静的サイト公開"]
+  },
+  {
+    "id": "data-aggregation",
+    "terms": ["データ集計", "集計表", "aggregate", "グループ化"]
+  }
+]

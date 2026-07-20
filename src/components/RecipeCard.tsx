@@ -5,15 +5,20 @@ import {
   statusLabels,
 } from '../presentation/recipeLabels'
 import { createRecipeHash } from '../routing/hashRoute'
+import type { SearchMatch } from '../search/searchRecipes'
 import type { CodexRecipe } from '../types/recipe'
 
 export function RecipeCard({
   recipe,
   categoryLabel,
+  matches = [],
 }: {
   recipe: CodexRecipe
   categoryLabel: string
+  matches?: readonly SearchMatch[]
 }) {
+  const displayedMatches = matches.slice(0, 3)
+
   return (
     <article className="recipe-card">
       <div className="recipe-card__topline">
@@ -25,6 +30,21 @@ export function RecipeCard({
 
       <h3>{recipe.title}</h3>
       <p className="recipe-summary">{recipe.summary}</p>
+
+      {displayedMatches.length > 0 && (
+        <div className="search-match-summary">
+          <p>一致した箇所</p>
+          <ul>
+            {displayedMatches.map((match) => (
+              <li key={`${match.queryTerm}-${match.field}`}>
+                <span>{match.fieldLabel}</span>
+                <q>{match.matchedPhrase}</q>
+                {match.viaSynonym && <small>類義語から一致</small>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <dl className="recipe-metadata">
         <div>

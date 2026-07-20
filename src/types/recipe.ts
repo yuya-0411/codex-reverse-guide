@@ -113,6 +113,11 @@ interface BaseSource {
   note: string
 }
 
+export interface SynonymGroup {
+  id: string
+  terms: string[]
+}
+
 export interface VerifiedSource extends BaseSource {
   kind: VerifiedSourceKind
   verificationStatus: 'verified'

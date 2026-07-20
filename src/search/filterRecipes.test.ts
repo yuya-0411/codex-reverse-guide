@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { CodexRecipe } from '../types/recipe'
 import {
   createEmptySearchFilterState,
+  filterRecipeResults,
   filterRecipes,
   parseSearchFilterState,
   serializeSearchFilterState,
@@ -90,6 +91,24 @@ describe('filterRecipes', () => {
     expect(
       filterRecipes([reactRecipe, readmeRecipe], createEmptySearchFilterState()),
     ).toEqual([reactRecipe, readmeRecipe])
+  })
+
+  it('類義語検索とフィルタを組み合わせ，一致情報を保持する', () => {
+    const state: SearchFilterState = {
+      ...createEmptySearchFilterState(),
+      query: 'ウェブアプリ',
+      categories: ['development'],
+      surfaces: ['cli'],
+    }
+
+    const results = filterRecipeResults(
+      [readmeRecipe, reactRecipe],
+      state,
+      [{ id: 'web-app', terms: ['Webアプリ', 'ウェブアプリ'] }],
+    )
+
+    expect(results.map(({ recipe }) => recipe)).toEqual([reactRecipe])
+    expect(results[0]?.matches[0]?.viaSynonym).toBe(true)
   })
 })
 

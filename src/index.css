@@ -659,6 +659,52 @@ h2 {
   line-height: 1.8;
 }
 
+.search-match-summary {
+  margin: -8px 0 20px;
+  padding: 12px 14px;
+  border: 1px solid #d8dfda;
+  border-radius: 8px;
+  background: #f5f8f6;
+}
+
+.search-match-summary > p {
+  margin: 0 0 7px;
+  color: #45534f;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.search-match-summary ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-match-summary li {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #34443f;
+  font-size: 0.76rem;
+}
+
+.search-match-summary li > span {
+  font-weight: 800;
+}
+
+.search-match-summary q {
+  overflow-wrap: anywhere;
+}
+
+.search-match-summary small {
+  color: #6b5a27;
+  font-weight: 700;
+}
+
 .recipe-metadata {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -760,6 +806,70 @@ h2 {
 .empty-state button {
   min-height: 44px;
   padding: 10px 16px;
+}
+
+.empty-state h4 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.empty-suggestions,
+.empty-categories {
+  width: min(100%, 700px);
+  margin: 26px auto 0;
+  padding: 20px;
+  border: 1px solid #d8ded9;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+}
+
+.empty-suggestions ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.empty-suggestions a,
+.issue-request-link {
+  color: #153f37;
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+
+.empty-category-links,
+.empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.empty-category-links {
+  justify-content: flex-start;
+}
+
+.empty-category-links button {
+  min-height: 40px;
+  border-color: #9caaa5;
+  color: #153f37;
+  background: #f6f8f7;
+}
+
+.empty-category-links button:hover {
+  color: #fff;
+}
+
+.empty-actions {
+  align-items: center;
+  margin-top: 28px;
+}
+
+.empty-state .privacy-note {
+  max-width: 700px;
+  margin: 16px auto 0;
+  font-size: 0.78rem;
 }
 
 .detail-page {
@@ -1655,6 +1765,22 @@ h2 {
 
   .recipe-summary {
     min-height: 0;
+  }
+
+  .empty-state {
+    padding-inline: 16px;
+  }
+
+  .empty-actions,
+  .empty-category-links {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .empty-actions > *,
+  .empty-category-links button {
+    width: 100%;
+    text-align: center;
   }
 
   .detail-container {

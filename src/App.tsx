@@ -4,21 +4,24 @@ import { NotFoundPage } from './components/NotFoundPage'
 import { RecipeCard } from './components/RecipeCard'
 import { RecipeDetailPage } from './components/RecipeDetailPage'
 import { SearchFilterPanel } from './components/SearchFilterPanel'
-import { categories, recipes } from './data'
+import { categories, recipes, synonyms } from './data'
 import { getRelatedRecipes } from './recipes/getRelatedRecipes'
 import {
   createGuideHash,
   createHomeHash,
+  createRecipeHash,
   parseHashRoute,
 } from './routing/hashRoute'
+import { createSearchIssueUrl } from './search/createSearchIssueUrl'
 import {
   createEmptySearchFilterState,
   createSearchFilterOptions,
-  filterRecipes,
+  filterRecipeResults,
   parseSearchFilterState,
   serializeSearchFilterState,
   type SearchFilterState,
 } from './search/filterRecipes'
+import { splitSearchQuery, suggestRecipes } from './search/searchRecipes'
 
 const popularKeywords = ['バグ', 'README', 'Webアプリ', 'GitHub Pages'] as const
 const searchFilterOptions = createSearchFilterOptions(
@@ -74,9 +77,20 @@ function HomePage({
     [],
   )
 
-  const filteredRecipes = useMemo(
-    () => filterRecipes(recipes, filterState),
+  const filteredResults = useMemo(
+    () => filterRecipeResults(recipes, filterState, synonyms),
     [filterState],
+  )
+  const queryTerms = useMemo(
+    () => splitSearchQuery(filterState.query),
+    [filterState.query],
+  )
+  const suggestions = useMemo(
+    () =>
+      filteredResults.length === 0 && queryTerms.length > 0
+        ? suggestRecipes(recipes, filterState.query, synonyms, 5)
+        : [],
+    [filterState.query, filteredResults.length, queryTerms.length],
   )
 
   return (
@@ -99,6 +113,7 @@ function HomePage({
                 value={filterState.query}
                 placeholder="例：バグを修正したい"
                 autoComplete="off"
+                maxLength={200}
                 onChange={(event) =>
                   onFilterStateChange({
                     ...filterState,
@@ -117,7 +132,9 @@ function HomePage({
                 </button>
               )}
             </div>
-            <p className="search-help">複数の語は空白で区切って入力できます．</p>
+            <p className="search-help">
+              表記揺れや軽微な誤字にも対応します．複数の語は空白で区切って入力できます．検索内容は外部へ送信しません．
+            </p>
           </div>
 
           <div className="popular-keywords" aria-labelledby="popular-title">
@@ -164,33 +181,87 @@ function HomePage({
               <h2 id="results-title">目的に合う項目</h2>
             </div>
             <p className="result-count" aria-live="polite">
-              <strong>{filteredRecipes.length}</strong>件見つかりました
+              <strong>{filteredResults.length}</strong>件見つかりました
             </p>
           </div>
 
-          {filteredRecipes.length > 0 ? (
+          {filteredResults.length > 0 ? (
             <div className="recipe-grid">
-              {filteredRecipes.map((recipe) => (
+              {filteredResults.map(({ recipe, matches }) => (
                 <RecipeCard
                   key={recipe.id}
                   recipe={recipe}
                   categoryLabel={categoryLabels.get(recipe.category) ?? recipe.category}
+                  matches={matches}
                 />
               ))}
             </div>
           ) : (
-            <div className="empty-state" role="status">
+            <div className="empty-state" aria-live="polite">
               <span aria-hidden="true">0件</span>
               <h3>該当する項目がありませんでした</h3>
-              <p>言葉を短くする，別の表現を試す，またはカテゴリを解除してください．</p>
-              <button
-                type="button"
-                onClick={() =>
-                  onFilterStateChange(createEmptySearchFilterState())
-                }
-              >
-                条件をすべて解除する
-              </button>
+              <p>
+                検索語を1語ずつ減らす，短い表現にする，または絞り込み条件を解除してお試しください．
+              </p>
+
+              {suggestions.length > 0 && (
+                <div className="empty-suggestions">
+                  <h4>入力語に近い候補</h4>
+                  <ul>
+                    {suggestions.map(({ recipe }) => (
+                      <li key={recipe.id}>
+                        <a href={createRecipeHash(recipe.id)}>{recipe.title}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="empty-categories">
+                <h4>カテゴリから探す</h4>
+                <div className="empty-category-links">
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      type="button"
+                      onClick={() =>
+                        onFilterStateChange({
+                          ...createEmptySearchFilterState(),
+                          categories: [category.id],
+                        })
+                      }
+                    >
+                      {category.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="empty-actions">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onFilterStateChange(createEmptySearchFilterState())
+                  }
+                >
+                  条件をすべて解除する
+                </button>
+                {queryTerms.length > 0 && (
+                  <a
+                    className="issue-request-link"
+                    href={createSearchIssueUrl(filterState.query)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    この検索語を追加要望として報告する
+                  </a>
+                )}
+              </div>
+              {queryTerms.length > 0 && (
+                <p className="privacy-note">
+                  GitHub Issueの入力画面を開き，検索語を下書きへ入れます．内容は自動送信されず，投稿前に利用者が確認できます．個人情報は入力しないでください．
+                </p>
+              )}
             </div>
           )}
         </div>

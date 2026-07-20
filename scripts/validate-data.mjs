@@ -359,6 +359,63 @@ function validateGlossary(glossary) {
   })
 }
 
+function normalizeSynonymTerm(value) {
+  return value
+    .normalize('NFKC')
+    .toLocaleLowerCase('ja-JP')
+    .replace(/[\p{Pd}_/\\|:：;；,，.．、。・()[\]{}「」『』"'`!?！？]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+}
+
+function validateSynonyms(synonyms) {
+  if (!Array.isArray(synonyms) || synonyms.length === 0) {
+    errors.push('synonyms.json: 1件以上の配列が必要です．')
+    return
+  }
+
+  const termLocations = new Map()
+
+  synonyms.forEach((group, index) => {
+    const location = `synonyms.json[${index}]`
+
+    if (!requireRecord(group, location)) {
+      return
+    }
+
+    requireId(group, location)
+    const terms = requireStringArray(group, 'terms', location, {
+      allowEmpty: false,
+    })
+
+    if (terms.length < 2) {
+      errors.push(`${location}.terms: 表記を2件以上指定してください．`)
+    }
+
+    terms.forEach((term, termIndex) => {
+      if (typeof term !== 'string' || term.trim() === '') {
+        return
+      }
+
+      const normalizedTerm = normalizeSynonymTerm(term)
+      const termLocation = `${location}.terms[${termIndex}]`
+      const previousLocation = termLocations.get(normalizedTerm)
+
+      if (normalizedTerm === '') {
+        errors.push(`${termLocation}: 検索用に正規化すると空になります．`)
+      } else if (previousLocation !== undefined) {
+        errors.push(
+          `${termLocation}: 正規化後の表記が重複しています：${term}（${previousLocation}）`,
+        )
+      } else {
+        termLocations.set(normalizedTerm, termLocation)
+      }
+    })
+  })
+
+  detectDuplicateIds(synonyms, 'synonyms.json')
+}
+
 function validateRecipes(recipes, categoryIds) {
   if (!Array.isArray(recipes) || recipes.length === 0) {
     errors.push('recipes.json: 1件以上の配列が必要です．')
@@ -461,14 +518,16 @@ function validateRecipes(recipes, categoryIds) {
   detectDuplicateIds(recipes, 'recipes.json')
 }
 
-const [recipes, categories, glossary] = await Promise.all([
+const [recipes, categories, glossary, synonyms] = await Promise.all([
   readJson('recipes.json'),
   readJson('categories.json'),
   readJson('glossary.json'),
+  readJson('synonyms.json'),
 ])
 
 const categoryIds = validateCategories(categories)
 validateGlossary(glossary)
+validateSynonyms(synonyms)
 validateRecipes(recipes, categoryIds)
 
 if (errors.length > 0) {
@@ -477,6 +536,6 @@ if (errors.length > 0) {
   process.exitCode = 1
 } else {
   console.log(
-    `データ検証に成功しました：逆引き項目 ${recipes.length}件，カテゴリ ${categories.length}件，用語 ${glossary.length}件．`,
+    `データ検証に成功しました：逆引き項目 ${recipes.length}件，カテゴリ ${categories.length}件，用語 ${glossary.length}件，類義語 ${synonyms.length}グループ．`,
   )
 }

@@ -1,9 +1,13 @@
-import { searchRecipes } from './searchRecipes'
+import {
+  searchRecipeResults,
+  type RecipeSearchResult,
+} from './searchRecipes'
 import type {
   CodexRecipe,
   Difficulty,
   RecipeStatus,
   RiskLevel,
+  SynonymGroup,
 } from '../types/recipe'
 
 export interface SearchFilterState {
@@ -63,16 +67,32 @@ function matchesSelectedValue<T extends string>(
 export function filterRecipes(
   recipeList: readonly CodexRecipe[],
   filterState: SearchFilterState,
+  synonymGroups: readonly SynonymGroup[] = [],
 ): CodexRecipe[] {
-  return searchRecipes(recipeList, filterState.query).filter((recipe) =>
-    matchesSelectedValue(filterState.categories, recipe.category) &&
-    matchesSelectedValue(filterState.difficulties, recipe.difficulty) &&
-    matchesSelectedValue(filterState.riskLevels, recipe.riskLevel) &&
-    matchesSelectedValue(filterState.statuses, recipe.status) &&
-    (filterState.surfaces.length === 0 ||
-      recipe.surfaces.some((surface) => filterState.surfaces.includes(surface))) &&
-    (filterState.outputs.length === 0 ||
-      recipe.outputs.some((output) => filterState.outputs.includes(output.label)))
+  return filterRecipeResults(recipeList, filterState, synonymGroups).map(
+    ({ recipe }) => recipe,
+  )
+}
+
+export function filterRecipeResults(
+  recipeList: readonly CodexRecipe[],
+  filterState: SearchFilterState,
+  synonymGroups: readonly SynonymGroup[] = [],
+): RecipeSearchResult[] {
+  return searchRecipeResults(recipeList, filterState.query, synonymGroups).filter(
+    ({ recipe }) =>
+      matchesSelectedValue(filterState.categories, recipe.category) &&
+      matchesSelectedValue(filterState.difficulties, recipe.difficulty) &&
+      matchesSelectedValue(filterState.riskLevels, recipe.riskLevel) &&
+      matchesSelectedValue(filterState.statuses, recipe.status) &&
+      (filterState.surfaces.length === 0 ||
+        recipe.surfaces.some((surface) =>
+          filterState.surfaces.includes(surface),
+        )) &&
+      (filterState.outputs.length === 0 ||
+        recipe.outputs.some((output) =>
+          filterState.outputs.includes(output.label),
+        )),
   )
 }
 
