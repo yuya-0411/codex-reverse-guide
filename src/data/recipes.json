@@ -1173,5 +1173,746 @@
       }
     ],
     "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "commit-to-github",
+    "title": "GitHubへコミットする",
+    "summary": "変更内容を確認して必要なファイルだけをcommitし，許可された作業ブランチをGitHubへpushします．",
+    "category": "deployment",
+    "keywords": ["GitHub", "commit", "push", "stage", "ブランチ", "Git"],
+    "aliases": ["変更をコミットする", "GitHubへpushする", "Gitへ変更を記録する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "high",
+    "status": "general",
+    "prerequisites": [
+      "対象がGitリポジトリであり，現在のブランチとremoteを確認できること",
+      "GitHubへの認証と対象ブランチへのpush権限があること",
+      "リポジトリ規約でcommitとpushが許可されていること"
+    ],
+    "inputs": [
+      {
+        "id": "commit-files",
+        "label": "commit対象",
+        "description": "今回の目的に含めるファイルまたは差分です．",
+        "required": true
+      },
+      {
+        "id": "commit-message",
+        "label": "commitメッセージ",
+        "description": "変更の目的と範囲を短く表すメッセージです．",
+        "required": true
+      },
+      {
+        "id": "push-branch",
+        "label": "push先ブランチ",
+        "description": "GitHubへ公開する作業ブランチ名です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "local-commit",
+        "label": "ローカルcommit",
+        "description": "確認済みのstage内容を記録したcommitです．"
+      },
+      {
+        "id": "remote-branch",
+        "label": "GitHub上の作業ブランチ",
+        "description": "許可されたremoteへpushされたブランチです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-git-state",
+        "title": "作業状態とブランチを確認する",
+        "description": "未追跡・変更済みファイルと現在のブランチを確認し，無関係な変更を特定します．",
+        "commands": ["git status --short", "git branch --show-current"]
+      },
+      {
+        "id": "review-before-commit",
+        "title": "差分と検証結果を確認する",
+        "description": "対象差分，秘密情報の混入，プロジェクト指定のテスト結果を確認します．",
+        "commands": ["git diff -- <対象ファイル>", "git diff --check"]
+      },
+      {
+        "id": "stage-explicit-files",
+        "title": "対象ファイルだけをstageする",
+        "description": "包括的な追加を避け，今回の目的に含めるファイルを明示してstageします．",
+        "commands": ["git add <対象ファイル>", "git diff --cached"]
+      },
+      {
+        "id": "create-git-commit",
+        "title": "commitを作成する",
+        "description": "stage済み差分を再確認し，内容を表すメッセージでローカルcommitを作成します．",
+        "commands": ["git commit -m \"<変更内容を表すメッセージ>\""]
+      },
+      {
+        "id": "push-work-branch",
+        "title": "許可されたブランチをpushする",
+        "description": "利用者の許可を確認してから，作業ブランチをGitHubのremoteへpushします．",
+        "commands": ["git push -u origin <branch-name>"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "commit-is-local",
+        "level": "info",
+        "title": "commitとpushは別の操作",
+        "description": "commitはローカルリポジトリへの記録です．GitHubへ反映するには，別途pushが必要です．"
+      },
+      {
+        "id": "no-unapproved-main-push",
+        "level": "warning",
+        "title": "mainへ無断でpushしない",
+        "description": "対象ブランチと権限を確認し，利用者の明示的な許可なしにmainや保護ブランチへpushしません．"
+      },
+      {
+        "id": "no-secret-commit",
+        "level": "warning",
+        "title": "秘密情報を記録しない",
+        "description": "APIキー，トークン，秘密鍵，個人情報をstage，commit，pushしません．"
+      },
+      {
+        "id": "avoid-force-push",
+        "level": "warning",
+        "title": "force pushを避ける",
+        "description": "共有履歴を書き換える可能性があるため，明示的な合意と影響確認なしにforce pushを行いません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "commit-push-prompt",
+        "title": "確認後にcommitとpushを依頼する",
+        "prompt": "現在のブランチと変更状態を確認し，今回の目的に含まれるファイルだけを列挙してください．秘密情報と無関係な変更がないこと，指定のテストが成功していることを確認し，stage予定とcommitメッセージ案，実行予定のcommit・pushコマンドを示してください．私が許可するまでcommitとpushは実行せず，mainへはpushしないでください．",
+        "note": "一般例です．commitとpushはリポジトリの状態を変更するため，対象と許可を必ず確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "feature-branch-push-concept",
+        "kind": "concept",
+        "title": "機能ブランチへ変更を公開する",
+        "summary": "検証済みの変更だけを作業ブランチへcommitし，GitHubへpushする構想例です．",
+        "expectedUse": "Pull Requestを作る前に，レビュー可能な単位で変更を共有するために使います．",
+        "unverifiedPoints": ["リポジトリ固有のbranch protectionとcommit規約", "現在の認証状態とpush権限"],
+        "constraints": ["mainへ直接pushしない", "対象ファイルを明示してstageする", "実行前に人間の許可を得る"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-integrated-terminal-git",
+        "title": "Integrated terminal",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/integrated-terminal.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex appの統合ターミナルでGit操作を行えることを確認した．実際のcommitとpushにはリポジトリ権限，認証，利用者の許可が必要である．"
+      },
+      {
+        "id": "git-commit-reference",
+        "title": "Git - git-commit Documentation",
+        "publisher": "Git project",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://git-scm.com/docs/git-commit",
+        "lastCheckedAt": "2026-07-20",
+        "note": "indexの内容をcommitとして記録する公式コマンド仕様を確認した．"
+      },
+      {
+        "id": "git-push-reference",
+        "title": "Git - git-push Documentation",
+        "publisher": "Git project",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://git-scm.com/docs/git-push",
+        "lastCheckedAt": "2026-07-20",
+        "note": "remoteへ参照と関連オブジェクトを送信する公式コマンド仕様を確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "create-pull-request",
+    "title": "Pull Requestを作る",
+    "summary": "作業ブランチの差分と検証結果を整理し，レビュー可能なタイトルと説明を添えてPull Requestを作成します．",
+    "category": "deployment",
+    "keywords": ["Pull Request", "PR", "GitHub", "レビュー", "ブランチ", "gh"],
+    "aliases": ["PRを作る", "プルリクエストを開く", "変更をレビュー依頼する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "作業ブランチがGitHubへpushされていること",
+      "比較元ブランチとPull Requestの対象リポジトリを確認できること",
+      "必要なテストと差分レビューが完了していること"
+    ],
+    "inputs": [
+      {
+        "id": "pr-base-branch",
+        "label": "比較元ブランチ",
+        "description": "通常はmainなど，変更を取り込む対象ブランチです．",
+        "required": true
+      },
+      {
+        "id": "pr-head-branch",
+        "label": "作業ブランチ",
+        "description": "変更commitを含むGitHub上のブランチです．",
+        "required": true
+      },
+      {
+        "id": "pr-summary",
+        "label": "変更概要と検証結果",
+        "description": "目的，主な変更，テスト，注意事項，関連Issueです．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "pull-request",
+        "label": "Pull Request",
+        "description": "差分，目的，検証結果をレビューできるGitHub上のPull Requestです．"
+      },
+      {
+        "id": "pr-url",
+        "label": "Pull RequestのURL",
+        "description": "作成結果を確認し，共有するためのURLです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "confirm-pr-branches",
+        "title": "baseとheadを確認する",
+        "description": "現在のブランチ，remote，baseとの差分を確認し，対象の取り違えを防ぎます．",
+        "commands": ["git branch --show-current", "git log --oneline <base-branch>..HEAD", "git diff --stat <base-branch>...HEAD"]
+      },
+      {
+        "id": "push-pr-branch",
+        "title": "作業ブランチをpushする",
+        "description": "人間の許可を得てから，Pull Requestのheadとなる作業ブランチをGitHubへpushします．",
+        "commands": ["git push -u origin <branch-name>"]
+      },
+      {
+        "id": "prepare-pr-description",
+        "title": "説明を作成する",
+        "description": "背景，変更内容，検証結果，スクリーンショットの要否，残るリスクを簡潔にまとめます．",
+        "commands": []
+      },
+      {
+        "id": "open-pull-request",
+        "title": "Pull Requestを作成する",
+        "description": "リポジトリのテンプレートと権限を確認し，必要ならdraftとして作成します．",
+        "commands": ["gh pr create --base <base-branch> --head <branch-name> --title \"<title>\" --body-file <body-file>"]
+      },
+      {
+        "id": "verify-pull-request",
+        "title": "作成結果を確認する",
+        "description": "baseとhead，差分，CI，説明，秘密情報の有無をGitHub上で確認します．",
+        "commands": ["gh pr view --web"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "pr-is-external-action",
+        "level": "warning",
+        "title": "外部へ公開する操作",
+        "description": "pushとPull Request作成はGitHubの状態を変更するため，対象リポジトリと実行許可を確認します．"
+      },
+      {
+        "id": "pr-check-base-head",
+        "level": "warning",
+        "title": "baseとheadを取り違えない",
+        "description": "意図しない差分や別リポジトリへの公開を避けるため，作成直前に両ブランチを確認します．"
+      },
+      {
+        "id": "pr-no-secrets",
+        "level": "warning",
+        "title": "説明と差分へ秘密情報を含めない",
+        "description": "commitだけでなく，Pull Request本文，ログ，画像にも秘密情報を掲載しません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "create-pr-prompt",
+        "title": "Pull Request作成前の確認を依頼する",
+        "prompt": "［baseブランチ］と現在の作業ブランチの差分，commit，テスト結果を確認し，Pull Requestのタイトルと本文案を作ってください．本文には背景，主な変更，検証結果，残るリスクを含めてください．pushコマンドとgh pr createコマンドを示してください．私が許可するまでpushとPull Request作成は実行しないでください．",
+        "note": "一般例です．GitHub CLIを使う場合は，インストールと認証を先に確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "draft-pr-concept",
+        "kind": "concept",
+        "title": "draft Pull Requestで早期レビューを受ける",
+        "summary": "作業途中の変更をdraftとして共有し，設計段階の確認を依頼する構想例です．",
+        "expectedUse": "実装完了前に方向性や影響範囲についてフィードバックを得るために使います．",
+        "unverifiedPoints": ["リポジトリのdraft運用ルール", "必須チェックとレビュー担当者の設定"],
+        "constraints": ["未完了項目を明記する", "merge可能と誤認させない", "作成前に人間の許可を得る"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-worktrees-pull-request",
+        "title": "Worktrees",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/environments/git-worktrees.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex appのworktreeからブランチを作成し，commit，push，GitHub Pull Request作成へ進めることを確認した．"
+      },
+      {
+        "id": "github-cli-pr-create",
+        "title": "GitHub CLI manual - gh pr create",
+        "publisher": "GitHub",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://cli.github.com/manual/gh_pr_create",
+        "lastCheckedAt": "2026-07-20",
+        "note": "GitHub CLIでPull Requestを作成する公式コマンドと主要オプションを確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "dockerize-project",
+    "title": "Docker化する",
+    "summary": "アプリの実行条件を確認し，再現可能なDockerfileと除外設定，ビルド・起動・検証手順を整備します．",
+    "category": "deployment",
+    "keywords": ["Docker", "Dockerfile", "コンテナ", "イメージ", "docker build", "docker run"],
+    "aliases": ["コンテナ化する", "Dockerfileを作る", "Dockerイメージを作る"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "advanced",
+    "riskLevel": "high",
+    "status": "general",
+    "prerequisites": [
+      "アプリのビルド方法，起動方法，待受ポートを確認できること",
+      "Docker Engineまたは互換環境を安全に利用できること",
+      "本番・開発のどちらを対象とするか決まっていること"
+    ],
+    "inputs": [
+      {
+        "id": "container-runtime",
+        "label": "実行環境",
+        "description": "必要な言語，ランタイム，OSパッケージ，CPUアーキテクチャです．",
+        "required": true
+      },
+      {
+        "id": "container-command",
+        "label": "起動コマンド",
+        "description": "コンテナで実行するプロセスと待受ポートです．",
+        "required": true
+      },
+      {
+        "id": "container-data",
+        "label": "永続化と設定",
+        "description": "volume，環境変数，secret，外部サービスの要件です．",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "dockerfile",
+        "label": "Dockerfile",
+        "description": "ビルド手順と実行環境を宣言するファイルです．"
+      },
+      {
+        "id": "dockerignore",
+        "label": ".dockerignore",
+        "description": "秘密情報，依存物，生成物など不要なbuild contextを除外する設定です．"
+      },
+      {
+        "id": "container-validation",
+        "label": "コンテナ検証結果",
+        "description": "イメージのビルド，起動，ヘルスチェック，停止の結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-container-requirements",
+        "title": "実行条件を確認する",
+        "description": "既存のビルド，起動，ポート，ファイル書込，外部接続，環境変数を調査します．",
+        "commands": []
+      },
+      {
+        "id": "design-container-image",
+        "title": "イメージ構成を設計する",
+        "description": "公式または信頼できるbase image，必要最小限の依存関係，非root実行，multi-stage buildを検討します．",
+        "commands": []
+      },
+      {
+        "id": "create-container-files",
+        "title": "Dockerfileと除外設定を作る",
+        "description": "再現可能な順序で命令を記述し，秘密情報と不要ファイルをbuild contextから除外します．",
+        "commands": []
+      },
+      {
+        "id": "build-container-image",
+        "title": "ローカルイメージをビルドする",
+        "description": "明示的な名前と開発用tagを付け，ビルドエラーと意図しないファイル混入を確認します．",
+        "commands": ["docker build -t <image-name>:local ."]
+      },
+      {
+        "id": "run-container-image",
+        "title": "起動して検証する",
+        "description": "必要なポートだけを公開し，終了時に破棄できる形で起動して動作を確認します．",
+        "commands": ["docker run --rm -p <host-port>:<container-port> <image-name>:local"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "docker-no-build-secrets",
+        "level": "warning",
+        "title": "秘密情報をイメージへ含めない",
+        "description": "秘密値をDockerfile，ARG，ENV，COPY対象，image layerへ記録しません．"
+      },
+      {
+        "id": "docker-daemon-privilege",
+        "level": "warning",
+        "title": "Docker daemonの権限に注意する",
+        "description": "Docker socketや特権コンテナへのアクセスはホストへ大きな影響を与えるため，必要最小限にします．"
+      },
+      {
+        "id": "docker-production-review",
+        "level": "caution",
+        "title": "本番利用は別途確認する",
+        "description": "脆弱性，base image更新，ログ，監視，永続化，資源制限は配備先に合わせて人間が確認します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "dockerize-prompt",
+        "title": "既存アプリのDocker化を依頼する",
+        "prompt": "AGENTS.md，依存関係，ビルドと起動コマンドを確認し，このアプリを［用途］向けにDocker化してください．Dockerfileと.dockerignoreを作成し，秘密情報をimageへ含めず，可能なら非rootで実行してください．docker buildと安全なdocker runのコマンドを示し，実行可能な環境ではビルドと起動を検証してください．本番要件として未確認の点は明記してください．",
+        "note": "一般例です．Docker Engineの利用許可と配備環境の要件を先に確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "node-container-concept",
+        "kind": "concept",
+        "title": "Node.jsアプリのmulti-stage build",
+        "summary": "依存関係導入と本番実行を別stageへ分ける構想例です．",
+        "expectedUse": "ビルド用依存関係を実行イメージから減らし，構成を明確にするために使います．",
+        "unverifiedPoints": ["対象アプリに適したbase imageとNode.js版", "native依存関係と配備先CPUへの互換性", "実際のイメージサイズと脆弱性"],
+        "constraints": ["秘密情報をlayerへ含めない", "既存のlockfileを使用する", "本番適合を検証済みと断定しない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-dockerize",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codexへ目標，関連ファイル，制約，完了条件を渡し，テストとレビューまで依頼する指針を確認した．Docker化の具体的な成功や本番適合を保証する出典ではない．"
+      },
+      {
+        "id": "dockerfile-reference",
+        "title": "Dockerfile reference",
+        "publisher": "Docker",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://docs.docker.com/reference/dockerfile/",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Dockerfileの公式構文と命令の基礎仕様を確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "create-github-actions",
+    "title": "GitHub Actionsを作る",
+    "summary": "目的，実行契機，権限，secret，検証コマンドを整理し，最小権限のworkflowを作成します．",
+    "category": "deployment",
+    "keywords": ["GitHub Actions", "workflow", "CI", "CD", "自動化", "YAML"],
+    "aliases": ["CIを作る", "workflowを追加する", "自動テストを設定する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "advanced",
+    "riskLevel": "high",
+    "status": "general",
+    "prerequisites": [
+      "自動化する目的と安全な実行契機が決まっていること",
+      "ローカルで実行する検証コマンドを確認できること",
+      "GitHub上で必要となる権限，environment，secretを判断できること"
+    ],
+    "inputs": [
+      {
+        "id": "workflow-trigger",
+        "label": "実行契機",
+        "description": "push，Pull Request，手動実行，scheduleなどのeventと対象branchです．",
+        "required": true
+      },
+      {
+        "id": "workflow-jobs",
+        "label": "実行内容",
+        "description": "導入，build，test，lint，deployなどのjobと順序です．",
+        "required": true
+      },
+      {
+        "id": "workflow-permissions",
+        "label": "必要な権限とsecret",
+        "description": "GITHUB_TOKENのpermissions，environment，外部サービス認証です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "workflow-file",
+        "label": "GitHub Actions workflow",
+        "description": "`.github/workflows/`以下に置くYAMLファイルです．"
+      },
+      {
+        "id": "workflow-validation",
+        "label": "workflow検証結果",
+        "description": "ローカルコマンド，YAML，権限，event条件，GitHub上のrun結果の確認記録です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "define-workflow-purpose",
+        "title": "目的と実行契機を定義する",
+        "description": "何を自動化し，誰のどのeventで実行し，失敗時に何を止めるかを決めます．",
+        "commands": []
+      },
+      {
+        "id": "inspect-project-commands",
+        "title": "実在するコマンドを確認する",
+        "description": "README，package scripts，lockfile，既存workflowを読み，ローカルでコマンドを検証します．",
+        "commands": []
+      },
+      {
+        "id": "design-workflow-permissions",
+        "title": "最小権限を設計する",
+        "description": "jobごとに必要なpermissionsだけを設定し，fork，第三者入力，secretの扱いを決めます．",
+        "commands": []
+      },
+      {
+        "id": "write-workflow-file",
+        "title": "workflowを作成する",
+        "description": "event，runner，job依存関係，timeout，cache，artifact，environmentを必要な範囲で記述します．",
+        "commands": []
+      },
+      {
+        "id": "verify-workflow",
+        "title": "構文と実行結果を確認する",
+        "description": "YAML構文とローカルコマンドを確認し，push後はActionsのlogと権限をGitHub上で確認します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "actions-minimum-permissions",
+        "level": "warning",
+        "title": "最小権限にする",
+        "description": "`permissions`を明示し，書込権限，OIDC，environment approvalは必要なjobだけへ付与します．"
+      },
+      {
+        "id": "actions-untrusted-input",
+        "level": "warning",
+        "title": "外部入力を安全に扱う",
+        "description": "Pull Request本文，commitメッセージ，issue本文など未信頼の値をshellやプロンプトへ無条件に埋め込みません．"
+      },
+      {
+        "id": "actions-secret-boundary",
+        "level": "warning",
+        "title": "secretをログや成果物へ出さない",
+        "description": "secretをリポジトリへ保存せず，fork由来eventや第三者Actionへ渡す範囲を確認します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "github-actions-prompt",
+        "title": "最小権限のworkflow作成を依頼する",
+        "prompt": "既存のAGENTS.md，package scripts，lockfile，workflowを確認し，［実行契機］で［検証内容］を行うGitHub Actions workflowを作成してください．permissionsを必要最小限にし，fork由来のPull Requestとsecret，未信頼入力を安全に扱ってください．ローカルで実在するコマンドを確認し，YAML構文，変更内容，GitHub側で必要な設定，未確認事項を報告してください．commitとpushは行わないでください．",
+        "note": "一般例です．ActionのversionとGitHubの現在仕様は実装時に公式情報で確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "pr-quality-gate-concept",
+        "kind": "concept",
+        "title": "Pull Requestの品質ゲート",
+        "summary": "Pull Requestごとにデータ検証，test，lint，buildを行う構想例です．",
+        "expectedUse": "検証に失敗した変更をmerge前に検出するために使います．",
+        "unverifiedPoints": ["対象リポジトリに適したrunnerとNode.js版", "cacheの安全性と実際の短縮効果", "branch protectionの必須check設定"],
+        "constraints": ["forkへsecretを渡さない", "書込権限を付与しない", "実在するnpm scriptだけを呼び出す"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-codex-github-action",
+        "title": "Codex GitHub Action",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/github-action.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "`openai/codex-action@v1`をCI/CD job，patch，reviewに利用できることと，権限・秘密情報・未信頼入力に関する公式注意事項を確認した．本項目はCodex Actionを必須とせず，一般的なworkflow作成例として扱う．"
+      },
+      {
+        "id": "github-actions-workflow-syntax",
+        "title": "Workflow syntax for GitHub Actions",
+        "publisher": "GitHub",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
+        "lastCheckedAt": "2026-07-20",
+        "note": "GitHub Actions workflowのevent，job，permissionsなどの公式構文を確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "aggregate-data",
+    "title": "データを集計する",
+    "summary": "入力データの意味と欠損条件を確認し，集計軸，計算規則，検算方法を定義して再現可能な結果を作ります．",
+    "category": "app-development",
+    "keywords": ["データ集計", "CSV", "JSON", "表計算", "グループ化", "統計", "レポート"],
+    "aliases": ["データをまとめる", "集計表を作る", "CSVを分析する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "利用可能な入力ファイルとその出典を確認できること",
+      "列の意味，単位，期間，タイムゾーン，欠損値の扱いを定義できること",
+      "期待値または検算可能な小さなサンプルがあること"
+    ],
+    "inputs": [
+      {
+        "id": "aggregation-source",
+        "label": "入力データ",
+        "description": "CSV，JSON，表計算ファイルなど，集計対象とその出典です．",
+        "required": true
+      },
+      {
+        "id": "aggregation-rules",
+        "label": "集計規則",
+        "description": "group key，期間，filter，合計・平均・件数，欠損と重複の扱いです．",
+        "required": true
+      },
+      {
+        "id": "aggregation-format",
+        "label": "出力形式",
+        "description": "Markdown表，CSV，JSON，表計算ファイル，グラフなどの形式です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "aggregated-data",
+        "label": "集計データ",
+        "description": "定義済みの軸と計算規則に基づく表またはデータファイルです．"
+      },
+      {
+        "id": "aggregation-report",
+        "label": "集計条件と検算結果",
+        "description": "使用データ，除外条件，欠損・重複処理，計算式，件数照合，未確認事項の記録です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-aggregation-data",
+        "title": "入力データを調査する",
+        "description": "schema，文字コード，型，単位，期間，欠損，重複，外れ値，機密性を確認します．",
+        "commands": []
+      },
+      {
+        "id": "define-aggregation-rules",
+        "title": "集計規則を明文化する",
+        "description": "対象行，group key，計算式，丸め，タイムゾーン，欠損値の扱いを先に決めます．",
+        "commands": []
+      },
+      {
+        "id": "implement-aggregation",
+        "title": "再実行可能な処理を作る",
+        "description": "対象規模と既存環境に合う言語や表計算処理を使い，入力を変更せずに集計します．",
+        "commands": []
+      },
+      {
+        "id": "reconcile-aggregation",
+        "title": "件数と値を検算する",
+        "description": "入力件数，除外件数，group別件数，総計，小さな既知サンプルを照合します．",
+        "commands": []
+      },
+      {
+        "id": "export-aggregation",
+        "title": "結果と条件を保存する",
+        "description": "指定形式で出力し，使用データ，集計条件，確認日，未確認事項を併記します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "aggregation-sensitive-data",
+        "level": "warning",
+        "title": "機密データを無断で送信しない",
+        "description": "個人情報，顧客情報，認証情報を外部サービスへ送らず，組織のデータ取扱規則に従います．"
+      },
+      {
+        "id": "aggregation-definition-risk",
+        "level": "warning",
+        "title": "数字の定義を確認する",
+        "description": "期間，単位，税込・税抜，重複，取消，欠損，タイムゾーンの違いで結果が変わることを明記します．"
+      },
+      {
+        "id": "aggregation-review-results",
+        "level": "caution",
+        "title": "重要な数値を人間が検算する",
+        "description": "生成された集計をそのまま意思決定へ使わず，元データと既知の合計へ照合します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "aggregate-data-prompt",
+        "title": "条件と検算を指定して集計を依頼する",
+        "prompt": "［入力データ］を読み，［期間］について［group key］ごとに［指標］を集計してください．欠損値，重複，除外条件，丸め，単位，タイムゾーンを先に確認し，不明な点は推測せず列挙してください．入力件数，除外件数，group別件数，総計を検算し，［出力形式］と集計条件の説明を保存してください．元データは変更せず，入力内容を外部へ送信しないでください．",
+        "note": "一般例です．重要な数値は元データと別の方法で照合してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "monthly-csv-summary-concept",
+        "kind": "concept",
+        "title": "月別CSVのカテゴリ集計",
+        "summary": "複数の月別CSVを読み，カテゴリ別の件数と合計を出す構想例です．",
+        "expectedUse": "定期レポートの集計処理を再現可能にし，手作業の転記を減らすために使います．",
+        "unverifiedPoints": ["CSV間で列名と型が一致しているか", "取消や重複行の業務上の定義", "集計結果が会計・業務ルールに適合するか"],
+        "constraints": ["元ファイルを上書きしない", "個人情報を出力へ残さない", "人間が総計を検算する"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-work-with-files-aggregation",
+        "title": "Work with files",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/artifacts-viewer.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex app，CLI，IDE extensionでファイルを作成・編集し，表計算ファイルなどの出力を各対応環境で確認できることを確認した．個別の集計結果や計算の正確性を保証する出典ではない．"
+      },
+      {
+        "id": "openai-best-practices-aggregation",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "目標，入力ファイル，制約，完了条件，検証方法を具体化する公式指針を確認した．集計規則と検算手順は本プロジェクトによる一般例である．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
   }
 ]

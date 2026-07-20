@@ -4,6 +4,16 @@
 
 ## 2026-07-20
 
+### Git，Docker，GitHub Actions，データ集計の逆引き項目を追加
+
+- 「GitHubへコミットする」「Pull Requestを作る」「Docker化する」「GitHub Actionsを作る」「データを集計する」の5件を追加した．
+- 新規項目の情報区分を一般例とし，出典タイトル，出典URL，最終確認日，対応するCodex環境を記録した．
+- OpenAI公式情報で，統合ターミナルのGit操作，worktreeからのcommit・push・Pull Request作成，Codex GitHub Action，ファイル作成・編集の対応範囲を確認した．
+- Git，GitHub CLI，Docker，GitHub Actionsのコマンドと構文は，各提供元の公式資料を補助出典として確認した．
+- 公式に結果が保証されていない具体的な運用例は，すべて構想例として登録した．
+- commitとpushのコマンド例を手順へ記録し，commitはローカル記録であること，GitHubへの反映にはpushが必要であることを明記した．
+- mainへの無断push，秘密情報の記録，force pushを警告し，本作業ではcommitとpushを実行していない．
+
 ### 逆引き項目5件の追加と公式情報の確認
 
 - 「ファイル構成を説明する」「機能を追加する」「コードを整理する」「テストを作る」「コードレビューを行う」の5件を追加した．
