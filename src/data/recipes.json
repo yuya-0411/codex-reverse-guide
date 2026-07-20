@@ -586,5 +586,592 @@
       }
     ],
     "lastVerifiedAt": null
+  },
+  {
+    "id": "explain-file-structure",
+    "title": "ファイル構成を説明する",
+    "summary": "主要なディレクトリとファイルの役割，実行の入口，設定やデータの関係を根拠付きで整理します．",
+    "category": "code-understanding",
+    "keywords": ["ファイル構成", "ディレクトリ構成", "プロジェクト構造", "エントリーポイント", "依存関係"],
+    "aliases": ["リポジトリ構成を説明する", "フォルダ構成を説明する", "コードベースを案内する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "beginner",
+    "riskLevel": "low",
+    "status": "general",
+    "prerequisites": [
+      "対象リポジトリを読み取れること",
+      "AGENTS.md，README，主要な設定ファイルを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "structure-scope",
+        "label": "説明する範囲",
+        "description": "リポジトリ全体，特定機能，特定ディレクトリなどの対象範囲です．",
+        "required": true
+      },
+      {
+        "id": "structure-audience",
+        "label": "想定読者",
+        "description": "新規参加者，利用者，保守担当者など，説明を読む人です．",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "structure-map",
+        "label": "ファイル構成の説明",
+        "description": "主要ディレクトリとファイルの役割を，参照先付きで整理した説明です．"
+      },
+      {
+        "id": "structure-unknowns",
+        "label": "未確認事項",
+        "description": "コードから確定できない役割や，追加確認が必要な点です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "read-structure-guidance",
+        "title": "開発文書を確認する",
+        "description": "AGENTS.mdとREADMEを先に読み，プロジェクト固有の用語と構成規約を把握します．",
+        "commands": []
+      },
+      {
+        "id": "list-structure-files",
+        "title": "ファイルを一覧化する",
+        "description": "生成物と依存パッケージを除き，対象範囲の主要ファイルを確認します．",
+        "commands": ["rg --files"]
+      },
+      {
+        "id": "trace-structure-entry",
+        "title": "入口と参照関係を追う",
+        "description": "エントリーポイント，設定，主要モジュール，データの参照関係をコードから確認します．",
+        "commands": []
+      },
+      {
+        "id": "report-structure",
+        "title": "根拠付きで説明する",
+        "description": "確認できた事実と推測を分け，ファイル参照と未確認事項を添えて説明します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "structure-no-secrets",
+        "level": "warning",
+        "title": "秘密情報を転記しない",
+        "description": "環境変数や設定を調べる場合も，APIキーやトークンの値を説明へ含めません．"
+      },
+      {
+        "id": "structure-mark-inference",
+        "level": "caution",
+        "title": "推測を事実と分ける",
+        "description": "名称だけから推測した役割は断定せず，未確認であることを明記します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "explain-structure-prompt",
+        "title": "新規参加者向けに構成説明を依頼する",
+        "prompt": "AGENTS.mdとREADMEを最初に読み，このリポジトリの主要ディレクトリ，エントリーポイント，設定ファイル，データの参照関係を新規参加者向けに説明してください．ファイル参照を示し，確認できた事実と推測，未確認事項を分けてください．コードは変更しないでください．",
+        "note": "一般例です．対象範囲と読者に合わせて調整してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "structure-onboarding-concept",
+        "kind": "concept",
+        "title": "新規参加者向けの構成案内",
+        "summary": "主要ファイルを読む順番と役割を短い案内にまとめる構想例です．",
+        "expectedUse": "初めてリポジトリを読む人が，変更対象へ到達しやすくするために使います．",
+        "unverifiedPoints": ["説明の正確さは対象リポジトリの文書とコードに依存する", "すべての動的な参照関係を自動で特定できるとは限らない"],
+        "constraints": ["コードを変更しない", "推測には未確認と明記する"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-file-structure",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codexへ関連ファイルやディレクトリをコンテキストとして渡すこと，AGENTS.mdへリポジトリ構成と重要ディレクトリを記載することを確認した．本項目の具体的な説明手順と構想例は本プロジェクトによる．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "add-feature",
+    "title": "機能を追加する",
+    "summary": "目的，変更範囲，制約，完了条件を明確にし，既存設計に沿った機能追加と検証を進めます．",
+    "category": "app-development",
+    "keywords": ["機能追加", "実装", "既存機能", "変更", "要件"],
+    "aliases": ["新機能を実装する", "機能を拡張する", "要件をコードに反映する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "追加する機能の目的と期待動作が整理されていること",
+      "既存の開発規約と検証コマンドを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "feature-requirements",
+        "label": "機能要件",
+        "description": "利用者が行う操作，期待する結果，対象外を含む要件です．",
+        "required": true
+      },
+      {
+        "id": "feature-constraints",
+        "label": "変更制約",
+        "description": "変更してはいけない範囲，互換性，依存関係などの制約です．",
+        "required": false
+      },
+      {
+        "id": "feature-checks",
+        "label": "完了条件",
+        "description": "実行するテストや確認する振る舞いです．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "feature-changes",
+        "label": "機能追加の差分",
+        "description": "要件に対応し，既存方針へ整合するコードとデータの変更です．"
+      },
+      {
+        "id": "feature-validation",
+        "label": "検証結果",
+        "description": "テスト，型検査，lint，ビルドなど，指定された完了条件の結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "confirm-feature-goal",
+        "title": "目的と完了条件を確認する",
+        "description": "期待動作，対象外，変更制約，検証方法を作業前に明確にします．",
+        "commands": []
+      },
+      {
+        "id": "inspect-feature-context",
+        "title": "関連コードを調査する",
+        "description": "既存の類似機能，データ構造，呼び出し元，テストを確認して変更範囲を絞ります．",
+        "commands": []
+      },
+      {
+        "id": "implement-feature",
+        "title": "要件に沿って実装する",
+        "description": "既存の規約と設計に合わせ，必要な範囲だけを変更します．",
+        "commands": []
+      },
+      {
+        "id": "verify-feature",
+        "title": "動作と回帰を検証する",
+        "description": "新しい動作，既存テスト，プロジェクト指定の品質確認を実行し，差分を見直します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "feature-avoid-scope-expansion",
+        "level": "caution",
+        "title": "対象外へ変更を広げない",
+        "description": "明示されていない大規模な設計変更や依存関係の追加は，必要性を確認してから行います．"
+      },
+      {
+        "id": "feature-preserve-compatibility",
+        "level": "warning",
+        "title": "既存動作を確認する",
+        "description": "新機能だけでなく，関連する既存機能の回帰をテストします．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "add-feature-prompt",
+        "title": "制約と検証を含めて機能追加を依頼する",
+        "prompt": "AGENTS.mdと関連コードを確認し，［機能要件］を実装してください．［変更してはいけない範囲］を守り，既存の設計と命名規則に合わせてください．必要なテストを追加し，［検証コマンド］を実行してください．作業後は変更ファイル，検証結果，未確認事項を報告してください．",
+        "note": "一般例です．要件，制約，完了条件を具体的に記載してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "feature-filter-concept",
+        "kind": "concept",
+        "title": "既存一覧へのフィルタ追加",
+        "summary": "既存の一覧画面へ絞り込み操作を追加する構想例です．",
+        "expectedUse": "既存のデータ構造と画面規約を維持しながら，小さな機能を追加する場合に使います．",
+        "unverifiedPoints": ["対象アプリに適した状態管理とURL設計", "既存機能への具体的な影響範囲"],
+        "constraints": ["外部UIライブラリを無断で追加しない", "既存のキーボード操作を損なわない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-add-feature",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "依頼にGoal，Context，Constraints，Done whenを含め，必要に応じてテスト作成，品質確認，差分レビューまで依頼する指針を確認した．個別機能の実装結果を保証する出典ではない．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "organize-code",
+    "title": "コードを整理する",
+    "summary": "現在の振る舞いを保ちながら，重複，責務，命名，読みやすさを小さな差分で改善します．",
+    "category": "code-understanding",
+    "keywords": ["コード整理", "リファクタリング", "可読性", "重複削減", "責務分離"],
+    "aliases": ["コードをきれいにする", "リファクタする", "構造を整理する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "整理対象の現在の振る舞いを確認できること",
+      "関連するテストまたは安全な確認手順があること"
+    ],
+    "inputs": [
+      {
+        "id": "refactor-target",
+        "label": "整理する範囲",
+        "description": "対象ファイル，モジュール，または具体的な読みづらさです．",
+        "required": true
+      },
+      {
+        "id": "refactor-non-goals",
+        "label": "変更しないもの",
+        "description": "外部仕様，公開API，データ形式など維持する条件です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "refactored-code",
+        "label": "整理されたコード",
+        "description": "振る舞いを維持し，責務や読みやすさを改善した差分です．"
+      },
+      {
+        "id": "refactor-evidence",
+        "label": "振る舞い維持の確認結果",
+        "description": "関連テストと品質確認の結果，残ったリスクです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "record-current-behavior",
+        "title": "現在の振る舞いを確認する",
+        "description": "関連テスト，呼び出し元，公開インターフェースを確認し，維持する条件を明確にします．",
+        "commands": []
+      },
+      {
+        "id": "identify-refactor-scope",
+        "title": "整理対象を限定する",
+        "description": "重複，長い処理，混在した責務など，今回解消する問題を具体化します．",
+        "commands": []
+      },
+      {
+        "id": "refactor-in-small-steps",
+        "title": "小さな単位で整理する",
+        "description": "名前変更，処理抽出，責務分割を段階的に行い，各段階の差分を確認します．",
+        "commands": []
+      },
+      {
+        "id": "verify-refactor",
+        "title": "回帰がないことを確認する",
+        "description": "関連テスト，型検査，lint，ビルドを実行し，意図しない仕様変更がないか差分をレビューします．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "refactor-no-behavior-change",
+        "level": "warning",
+        "title": "仕様変更を混ぜない",
+        "description": "整理と機能変更を同じ差分へ混在させず，必要な場合は目的を分けます．"
+      },
+      {
+        "id": "refactor-avoid-large-rewrite",
+        "level": "caution",
+        "title": "大規模な書き換えを避ける",
+        "description": "検証可能な小さな差分に分け，既存の利用箇所を確認しながら進めます．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "organize-code-prompt",
+        "title": "振る舞いを維持したコード整理を依頼する",
+        "prompt": "［対象ファイルまたはモジュール］を読み，重複，責務，命名，読みやすさの問題を整理してください．外部仕様と公開APIは変更せず，差分を小さく保って修正してください．関連テストを実行し，変更内容，振る舞いを維持できた根拠，残る課題を報告してください．",
+        "note": "一般例です．機能変更が必要な場合は，コード整理とは別の目的として明示してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "extract-search-logic-concept",
+        "kind": "concept",
+        "title": "検索処理をUIから分離する",
+        "summary": "コンポーネント内の検索処理を独立した関数へ抽出する構想例です．",
+        "expectedUse": "処理を単体テストしやすくし，UIの責務を明確にするために使います．",
+        "unverifiedPoints": ["対象コードに適した分割単位", "分離による性能と保守性への実際の効果"],
+        "constraints": ["検索結果の順序と絞り込み仕様を変えない", "既存テストを維持する"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-organize-code",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "対象ファイル，制約，完了条件を具体化し，テストと差分レビューで結果を確認する指針を確認した．リファクタリングの具体的な方法は公式に明記された機能ではないため，詳細手順と応用例は一般例または構想例とする．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "create-tests",
+    "title": "テストを作る",
+    "summary": "期待する振る舞いと失敗条件を整理し，既存のテスト構成に沿った再現可能なテストを追加します．",
+    "category": "debugging",
+    "keywords": ["テスト作成", "単体テスト", "回帰テスト", "テストケース", "品質確認"],
+    "aliases": ["テストを追加する", "テストコードを書く", "検証を自動化する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "low",
+    "status": "general",
+    "prerequisites": [
+      "期待する動作と対象外の条件が整理されていること",
+      "既存のテストフレームワークと実行コマンドを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "test-target",
+        "label": "テスト対象",
+        "description": "関数，コンポーネント，API，または再現したい不具合です．",
+        "required": true
+      },
+      {
+        "id": "test-behavior",
+        "label": "期待する振る舞い",
+        "description": "正常系，境界値，失敗時に確認する結果です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "test-code",
+        "label": "テストコード",
+        "description": "既存のテスト規約へ合わせた，再現可能で独立性のあるテストです．"
+      },
+      {
+        "id": "test-run-result",
+        "label": "テスト実行結果",
+        "description": "追加したテストと関連テストの実行結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-test-conventions",
+        "title": "既存テストを確認する",
+        "description": "テストフレームワーク，配置，命名，モック方針，実行コマンドを確認します．",
+        "commands": []
+      },
+      {
+        "id": "define-test-cases",
+        "title": "確認する振る舞いを定義する",
+        "description": "正常系，境界値，失敗系から，仕様上重要なケースを選びます．",
+        "commands": []
+      },
+      {
+        "id": "write-tests",
+        "title": "テストを実装する",
+        "description": "実装詳細ではなく観測可能な振る舞いを中心に，読みやすいテストを追加します．",
+        "commands": []
+      },
+      {
+        "id": "run-test-suite",
+        "title": "テストを実行する",
+        "description": "追加分と関連する既存テストを実行し，失敗時はテストと実装のどちらに原因があるか確認します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "test-no-false-confidence",
+        "level": "caution",
+        "title": "実装の写しをテストしない",
+        "description": "内部処理をそのまま再現するだけでなく，利用者から観測できる結果や契約を確認します．"
+      },
+      {
+        "id": "test-safe-side-effects",
+        "level": "warning",
+        "title": "副作用を安全に扱う",
+        "description": "実データの削除，外部送信，課金を伴うテストは，隔離環境と明示的な許可なしに実行しません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "create-tests-prompt",
+        "title": "既存規約に沿ったテスト作成を依頼する",
+        "prompt": "既存のテスト構成と対象コードを確認し，［期待する振る舞い］を検証するテストを追加してください．正常系，境界値，重要な失敗系を含め，外部サービスや実データへ副作用を起こさないでください．追加したテストと関連テストを実行し，結果を報告してください．",
+        "note": "一般例です．実際のテストフレームワークと安全な実行範囲を先に確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "search-test-concept",
+        "kind": "concept",
+        "title": "検索ロジックの境界値テスト",
+        "summary": "空欄，大文字小文字，複数語，0件を検証する構想例です．",
+        "expectedUse": "検索仕様の回帰を検知するために使います．",
+        "unverifiedPoints": ["対象実装で必要となる具体的な境界値", "使用中のテストフレームワークに適した記述方法"],
+        "constraints": ["実データの順序へ不必要に依存しない", "ネットワーク接続を前提にしない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-create-tests",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codexへ必要なテストの作成，テストスイートの実行，lint・型検査，結果確認を依頼できることを確認した．テストケースの選定と個別結果は対象プロジェクトに依存する．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "perform-code-review",
+    "title": "コードレビューを行う",
+    "summary": "変更差分と周辺コードを確認し，バグ，回帰，危険なパターン，テスト不足を根拠と優先度付きで報告します．",
+    "category": "code-understanding",
+    "keywords": ["コードレビュー", "差分レビュー", "PRレビュー", "回帰", "品質確認"],
+    "aliases": ["変更をレビューする", "プルリクエストを確認する", "diffを確認する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "intermediate",
+    "riskLevel": "low",
+    "status": "general",
+    "prerequisites": [
+      "レビュー対象の差分または比較するブランチを特定できること",
+      "リポジトリの仕様，開発規約，検証方法を確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "review-target",
+        "label": "レビュー対象",
+        "description": "未commit差分，commit，pull request，または比較範囲です．",
+        "required": true
+      },
+      {
+        "id": "review-base",
+        "label": "比較元",
+        "description": "ベースブランチや基準となるcommitです．",
+        "required": false
+      },
+      {
+        "id": "review-focus",
+        "label": "重点観点",
+        "description": "正確性，安全性，性能，アクセシビリティなどの優先観点です．",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "review-findings",
+        "label": "レビュー所見",
+        "description": "重要度，根拠，影響，対象箇所を含む修正可能な指摘です．"
+      },
+      {
+        "id": "review-gaps",
+        "label": "未確認事項",
+        "description": "検証できなかった範囲，テスト不足，残るリスクです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "define-review-scope",
+        "title": "比較範囲を確定する",
+        "description": "差分の起点，対象commit，未commit変更，重点観点を確認します．",
+        "commands": []
+      },
+      {
+        "id": "read-review-context",
+        "title": "仕様と周辺コードを読む",
+        "description": "変更行だけでなく，呼び出し元，データ契約，テスト，開発規約を確認します．",
+        "commands": []
+      },
+      {
+        "id": "inspect-review-risks",
+        "title": "不具合と回帰を探す",
+        "description": "正常系，境界値，エラー処理，安全性，既存動作への影響を差分から確認します．",
+        "commands": []
+      },
+      {
+        "id": "report-review-findings",
+        "title": "重要度順に報告する",
+        "description": "再現条件と根拠を添えて指摘し，指摘がない場合も未確認範囲とテスト不足を示します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "review-not-guarantee",
+        "level": "warning",
+        "title": "レビューだけで正しさを保証しない",
+        "description": "自動レビューの所見は補助として扱い，重要な変更は人間の確認と適切なテストを組み合わせます．"
+      },
+      {
+        "id": "review-no-unrequested-fix",
+        "level": "info",
+        "title": "依頼範囲を守る",
+        "description": "レビューのみを依頼された場合は，明示的な依頼なしにコードを修正しません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "code-review-prompt",
+        "title": "差分のコードレビューを依頼する",
+        "prompt": "［比較元］に対する［レビュー対象］の差分をレビューしてください．AGENTS.mdと関連仕様を確認し，実行時エラー，回帰，型安全性，データ欠落，テスト不足，秘密情報の混入を重点的に見てください．問題は重要度順に，対象箇所，影響，根拠を添えて報告してください．コードは変更しないでください．",
+        "note": "一般例です．比較範囲と重点観点を具体的に指定してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "pull-request-review-concept",
+        "kind": "concept",
+        "title": "公開前の差分レビュー",
+        "summary": "pull requestの差分を仕様とテストに照らして確認する構想例です．",
+        "expectedUse": "人間のレビュー前に，見落としやすい回帰候補と確認不足を洗い出すために使います．",
+        "unverifiedPoints": ["対象変更に潜むすべての不具合を検出できるか", "リポジトリ固有の要件を十分に解釈できるか"],
+        "constraints": ["自動レビューだけで承認を決めない", "秘密情報をレビュー依頼へ貼り付けない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-best-practices-code-review",
+        "title": "Best practices",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/guides/best-practices.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex appの差分表示，`/review`によるベースブランチ・未commit変更・commitのレビュー，GitHub上のコードレビュー，バグ・回帰・危険なパターンの確認を公式情報で確認した．レビュー結果の完全性を保証するものではない．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
   }
 ]
