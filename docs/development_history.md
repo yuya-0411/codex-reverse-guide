@@ -4,6 +4,16 @@
 
 ## 2026-07-20
 
+### Codexの利用環境と拡張機能の逆引き項目を追加
+
+- 「Codex CLIを使う」「Codex Appを使う」「AGENTS.mdを作る」「Skillを作る」「MCPで外部ツールと連携する」の5件を追加した．
+- 5件の中核機能はOpenAI公式情報で直接確認できたため，主分類を公式情報とし，出典タイトル，出典URL，最終確認日，対応するCodex環境を記録した．
+- 特定repositoryや外部serviceでの具体的な利用結果は保証されないため，応用例をすべて構想例として登録した．
+- コンテンツ整理用に「Codexの利用・拡張」カテゴリを追加した．
+- Skill項目へ，必須のSKILL.md，nameとdescription，任意resource，progressive disclosure，skill-creatorによる作成と検証の考え方を反映した．
+- MCP項目へ，STDIOとStreamable HTTP，認証，最小tool権限，app・CLI・IDE extensionの共有設定，webのplugin経由利用を反映した．
+- 本作業ではcommitとpushを実行せず，作業後に利用者向けのcommitコマンド例だけを示す方針とした．
+
 ### Git，Docker，GitHub Actions，データ集計の逆引き項目を追加
 
 - 「GitHubへコミットする」「Pull Requestを作る」「Docker化する」「GitHub Actionsを作る」「データを集計する」の5件を追加した．

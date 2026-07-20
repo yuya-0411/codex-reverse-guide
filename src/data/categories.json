@@ -1,5 +1,12 @@
 [
   {
+    "id": "codex-usage",
+    "label": "Codexの利用・拡張",
+    "description": "Codexの各環境，永続指示，Skill，外部ツール連携を扱う項目です．",
+    "order": 5,
+    "aliases": ["Codex設定", "Codexカスタマイズ"]
+  },
+  {
     "id": "code-understanding",
     "label": "コード理解",
     "description": "既存コードの構造，責務，処理の流れを把握するための項目です．",

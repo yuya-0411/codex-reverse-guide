@@ -1914,5 +1914,691 @@
       }
     ],
     "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "use-codex-cli",
+    "title": "Codex CLIを使う",
+    "summary": "ターミナルからCodexを起動し，作業ディレクトリ，承認方針，sandboxを確認しながら対話または非対話で開発作業を進めます．",
+    "category": "codex-usage",
+    "keywords": ["Codex CLI", "CLI", "ターミナル", "codex exec", "codex review", "コマンドライン"],
+    "aliases": ["Codexをターミナルで使う", "codexコマンドを使う", "CLIからCodexを起動する"],
+    "surfaces": ["cli"],
+    "difficulty": "beginner",
+    "riskLevel": "medium",
+    "status": "official",
+    "prerequisites": [
+      "Codex CLIが利用できる環境であること",
+      "認証方法と作業対象ディレクトリを確認できること",
+      "対象リポジトリを信頼でき，適用されるAGENTS.mdを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "cli-project-path",
+        "label": "作業ディレクトリ",
+        "description": "Codexが読み書きするプロジェクトのパスです．",
+        "required": true
+      },
+      {
+        "id": "cli-task",
+        "label": "依頼内容",
+        "description": "目的，関連ファイル，制約，完了条件を含む作業指示です．",
+        "required": true
+      },
+      {
+        "id": "cli-permissions",
+        "label": "承認とsandbox方針",
+        "description": "コマンド実行時の承認方法と許可するファイル範囲です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "cli-result",
+        "label": "Codexの作業結果",
+        "description": "ターミナル上の回答，変更差分，または非対話実行の標準出力です．"
+      },
+      {
+        "id": "cli-validation",
+        "label": "確認結果",
+        "description": "Codexが実行したコマンド，テスト，残る未確認事項です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "check-cli-command",
+        "title": "利用可能なコマンドを確認する",
+        "description": "導入済みのCLIで，現在のversionと利用できるoptionを確認します．",
+        "commands": ["codex --version", "codex --help"]
+      },
+      {
+        "id": "authenticate-cli",
+        "title": "必要に応じて認証する",
+        "description": "組織方針に合う認証方法を使用し，tokenをコマンド履歴やリポジトリへ残しません．",
+        "commands": ["codex login"]
+      },
+      {
+        "id": "start-cli-session",
+        "title": "対象ディレクトリで起動する",
+        "description": "作業対象を明示し，通常は承認とsandboxを有効にした状態で対話を開始します．",
+        "commands": ["codex --cd <project-path> \"<task>\""]
+      },
+      {
+        "id": "use-cli-non-interactive",
+        "title": "必要な場合だけ非対話実行を使う",
+        "description": "自動化では入力，出力，権限，失敗時の扱いを固定して`codex exec`を利用します．",
+        "commands": ["codex exec --cd <project-path> \"<task>\""]
+      },
+      {
+        "id": "review-cli-result",
+        "title": "差分と検証結果を確認する",
+        "description": "Codexの説明だけで完了とせず，変更差分，テスト，未確認事項を人間が確認します．",
+        "commands": ["codex review --uncommitted"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "cli-avoid-yolo",
+        "level": "warning",
+        "title": "承認とsandboxを安易に無効化しない",
+        "description": "承認とsandboxを迂回するoptionは，外部で十分に隔離された信頼できる環境以外では使用しません．"
+      },
+      {
+        "id": "cli-confirm-directory",
+        "level": "warning",
+        "title": "作業ディレクトリを確認する",
+        "description": "誤ったリポジトリや広すぎるディレクトリを対象にすると，意図しない読取や変更につながります．"
+      },
+      {
+        "id": "cli-protect-credentials",
+        "level": "warning",
+        "title": "認証情報を入力へ含めない",
+        "description": "APIキー，access token，秘密鍵をprompt，shell履歴，ログ，リポジトリへ保存しません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "codex-cli-prompt",
+        "title": "CLIで安全に変更を依頼する",
+        "prompt": "AGENTS.mdとREADMEを最初に読み，［目的］を達成してください．対象は［ファイルまたは機能］で，［変更禁止対象］は変更しないでください．実行前に現在の変更状態を確認し，［テストコマンド］を実行してください．commitとpushは行わず，変更ファイル，検証結果，未確認事項を報告してください．",
+        "note": "公式CLIで利用できる一般的な依頼形式です．個別結果はリポジトリと権限に依存します．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "cli-small-fix-concept",
+        "kind": "concept",
+        "title": "CLIから小さな修正を依頼する",
+        "summary": "対象ファイルと検証条件を指定し，小さな修正を完了させる構想例です．",
+        "expectedUse": "ターミナル中心の開発環境で，調査から検証までを同じsessionで進めるために使います．",
+        "unverifiedPoints": ["対象リポジトリで必要な権限と依存ツール", "依頼した変更が要件を完全に満たすか"],
+        "constraints": ["承認とsandboxを維持する", "既存の未commit変更を保持する", "結果を人間がレビューする"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-codex-cli-command-reference",
+        "title": "Command line options",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/developer-commands.md?surface=cli",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex CLIの対話起動，`exec`，`review`，`login`，作業ディレクトリ，承認，sandboxなどの公式コマンドとoptionを確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "use-codex-app",
+    "title": "Codex Appを使う",
+    "summary": "ChatGPT desktop appでCodexを選び，Local，Worktree，Cloudを目的に応じて使い分けながら変更，検証，レビューを進めます．",
+    "category": "codex-usage",
+    "keywords": ["Codex App", "ChatGPT desktop app", "Local", "Worktree", "Cloud", "レビュー", "統合ターミナル"],
+    "aliases": ["Codexアプリを使う", "デスクトップアプリでCodexを使う", "Codexの画面を使う"],
+    "surfaces": ["app"],
+    "difficulty": "beginner",
+    "riskLevel": "medium",
+    "status": "official",
+    "prerequisites": [
+      "対応するChatGPT desktop appを利用できること",
+      "Codexで開くプロジェクトフォルダとGit状態を確認できること",
+      "Local，Worktree，Cloudの違いを理解して実行場所を選べること"
+    ],
+    "inputs": [
+      {
+        "id": "app-project",
+        "label": "プロジェクト",
+        "description": "Codex appで開くローカルフォルダまたは接続済みrepositoryです．",
+        "required": true
+      },
+      {
+        "id": "app-environment",
+        "label": "実行環境",
+        "description": "Local，Worktree，Cloudのいずれで作業するかです．",
+        "required": true
+      },
+      {
+        "id": "app-task",
+        "label": "依頼内容",
+        "description": "目的，関連ファイル，制約，完了条件です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "app-chat-result",
+        "label": "Codex chatの結果",
+        "description": "作業説明，変更差分，検証結果を含むchatです．"
+      },
+      {
+        "id": "app-reviewed-changes",
+        "label": "レビュー済み差分",
+        "description": "review panelと統合terminalで確認した変更です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "open-app-project",
+        "title": "プロジェクトを開く",
+        "description": "対象フォルダを開き，Codebase，現在のbranch，未commit変更を確認します．",
+        "commands": []
+      },
+      {
+        "id": "choose-app-environment",
+        "title": "実行環境を選ぶ",
+        "description": "現在のcheckoutを直接扱うならLocal，変更を分離するならWorktree，remote実行ならCloudを選びます．",
+        "commands": []
+      },
+      {
+        "id": "send-app-task",
+        "title": "目的と制約を伝える",
+        "description": "関連ファイル，変更禁止対象，テスト，完了条件をpromptへ含めます．",
+        "commands": []
+      },
+      {
+        "id": "monitor-app-work",
+        "title": "承認依頼と進行を確認する",
+        "description": "外部操作や権限を要する処理を確認し，必要な範囲だけを承認します．",
+        "commands": []
+      },
+      {
+        "id": "review-app-result",
+        "title": "差分とterminal結果を確認する",
+        "description": "review panelで変更を読み，統合terminalのテスト結果と未確認事項を確認します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "app-environment-difference",
+        "level": "warning",
+        "title": "実行場所を取り違えない",
+        "description": "Localは現在のproject，Worktreeは分離checkout，Cloudは構成済みremote環境で動作するため，変更先と利用可能な資源を確認します．"
+      },
+      {
+        "id": "app-review-before-git",
+        "level": "warning",
+        "title": "Git操作前に差分を確認する",
+        "description": "stage，commit，push，Pull Request作成は外部状態へ影響するため，対象差分とbranchを確認します．"
+      },
+      {
+        "id": "app-sensitive-context",
+        "level": "warning",
+        "title": "機密情報を画面やchatへ含めない",
+        "description": "不要な秘密情報を開かず，prompt，添付，terminal出力へ貼り付けません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "codex-app-prompt",
+        "title": "appで作業範囲を明確にする",
+        "prompt": "このprojectのAGENTS.mdと関連文書を確認し，［目的］を進めてください．［対象ファイル］だけを変更し，［変更禁止対象］は保持してください．［検証コマンド］を実行し，review panelで確認できる差分と未確認事項を報告してください．外部状態を変更する操作は，実行前に確認してください．",
+        "note": "公式appで利用する一般的なprompt例です．結果は選択した環境とproject状態に依存します．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "app-worktree-concept",
+        "kind": "concept",
+        "title": "Worktreeで変更を分離する",
+        "summary": "進行中のLocal作業へ干渉しないよう，別Worktreeで修正を進める構想例です．",
+        "expectedUse": "複数作業を分離し，差分を確認してからLocalへ引き継ぐために使います．",
+        "unverifiedPoints": ["対象projectのsetup scriptでWorktreeを再現できるか", "同時作業するbranchと依存サービスの競合"],
+        "constraints": ["既存Local変更を上書きしない", "handoff前に差分とテストを確認する"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-codex-environments",
+        "title": "Codex environments",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/environments/modes.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "ChatGPT desktop appのCodexでLocal，Worktree，Cloudを選択できることと，各実行場所の基本的な違いを確認した．"
+      },
+      {
+        "id": "openai-desktop-app-commands",
+        "title": "ChatGPT desktop app commands",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/reference/commands.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "projectを開く操作，review panel，terminalなど，desktop appの公式操作を確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "create-agents-md",
+    "title": "AGENTS.mdを作る",
+    "summary": "Codexが作業前に読む永続的なrepository指示として，実行方法，規約，制約，検証条件を簡潔に記録します．",
+    "category": "codex-usage",
+    "keywords": ["AGENTS.md", "永続指示", "開発規約", "repository指示", "AGENTS.override.md"],
+    "aliases": ["Codex向け指示を書く", "リポジトリ規約をCodexへ伝える", "AGENTSファイルを作成する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "beginner",
+    "riskLevel": "low",
+    "status": "official",
+    "prerequisites": [
+      "repositoryの目的，技術構成，実行方法を確認できること",
+      "build，test，lintなど実在する検証コマンドを確認できること",
+      "変更禁止対象とGit運用をチームで合意できること"
+    ],
+    "inputs": [
+      {
+        "id": "agents-project-rules",
+        "label": "repository規約",
+        "description": "技術構成，directory，命名，設計，文書，Gitの方針です．",
+        "required": true
+      },
+      {
+        "id": "agents-commands",
+        "label": "実行・検証コマンド",
+        "description": "導入，起動，test，lint，buildなど確認済みのコマンドです．",
+        "required": true
+      },
+      {
+        "id": "agents-boundaries",
+        "label": "制約と完了条件",
+        "description": "変更禁止対象，承認が必要な操作，完了時に満たす条件です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "agents-file",
+        "label": "AGENTS.md",
+        "description": "repositoryのrootまたは対象subtreeに置くCodex向け指示文書です．"
+      },
+      {
+        "id": "agents-verification",
+        "label": "指示読込の確認結果",
+        "description": "Codexが有効な指示を期待する順序で読み込んだことの確認です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-agents-context",
+        "title": "既存文書と実装を確認する",
+        "description": "README，設定，package scripts，既存AGENTS.mdから，現在有効な事実を集めます．",
+        "commands": []
+      },
+      {
+        "id": "choose-agents-scope",
+        "title": "適用範囲を決める",
+        "description": "repository全体ならroot，特定subtreeだけなら対象directoryへ配置します．",
+        "commands": []
+      },
+      {
+        "id": "write-agents-guidance",
+        "title": "実用的な指示を書く",
+        "description": "目的，重要directory，実行方法，検証，規約，制約，Git運用，完了条件を簡潔に記述します．",
+        "commands": []
+      },
+      {
+        "id": "review-agents-precedence",
+        "title": "上書き関係を確認する",
+        "description": "global，root，nestedのAGENTS.mdとAGENTS.override.mdを確認し，矛盾を解消します．",
+        "commands": []
+      },
+      {
+        "id": "verify-agents-loading",
+        "title": "Codexの読込結果を確認する",
+        "description": "対象directoryで新しいsessionを開始し，有効な指示を要約させて確認します．",
+        "commands": ["codex --cd <project-path> \"現在有効な指示を要約してください．\""]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "agents-no-fiction",
+        "level": "warning",
+        "title": "存在しないコマンドを書かない",
+        "description": "実装，設定，package scriptsで確認していない手順を利用可能として記載しません．"
+      },
+      {
+        "id": "agents-no-secrets",
+        "level": "warning",
+        "title": "秘密情報を記載しない",
+        "description": "APIキー，token，内部認証情報をAGENTS.mdへ保存せず，安全な参照方法だけを示します．"
+      },
+      {
+        "id": "agents-nearest-wins",
+        "level": "caution",
+        "title": "近い指示が優先される",
+        "description": "現在のdirectoryに近い指示が後から結合されるため，nested fileとrootの矛盾を確認します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "create-agents-prompt",
+        "title": "実装を根拠にAGENTS.md作成を依頼する",
+        "prompt": "README，設定ファイル，package scripts，主要directoryを確認し，repository rootへAGENTS.mdを作成してください．project概要，技術構成，主要directory，起動・test・lint・buildコマンド，実装規約，秘密情報，Git運用，変更禁止事項，完了条件を簡潔に記載してください．確認できない内容は推測せず，既存のnested AGENTS.mdとの優先関係も確認してください．",
+        "note": "公式のAGENTS.md機能に基づく一般的な作成promptです．具体的な規約は対象repositoryで確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "frontend-agents-concept",
+        "kind": "concept",
+        "title": "frontend用のrepository指示",
+        "summary": "技術構成，検証コマンド，accessibility，Git運用をrootのAGENTS.mdへまとめる構想例です．",
+        "expectedUse": "同じrepositoryで繰り返す作業の前提と完了条件をCodexへ一貫して伝えるために使います．",
+        "unverifiedPoints": ["対象teamで合意された規約か", "すべてのsubprojectへ同じ指示を適用できるか"],
+        "constraints": ["実在するコマンドだけを書く", "秘密情報を含めない", "必要以上に長くしない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-custom-instructions-agents-md",
+        "title": "Custom instructions with AGENTS.md",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codexが作業前にAGENTS.mdを読み，global，project，nestedの順に指示を構成し，近いdirectoryの指示を優先する公式仕様を確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "create-skill",
+    "title": "Skillを作る",
+    "summary": "繰り返し利用する作業手順を，必須のSKILL.mdと必要最小限のscripts，references，assetsへ分けて再利用可能にします．",
+    "category": "codex-usage",
+    "keywords": ["Skill", "SKILL.md", "skill-creator", "再利用", "scripts", "references", "assets"],
+    "aliases": ["Codex Skillを作成する", "再利用可能な手順を作る", "スキルを定義する"],
+    "surfaces": ["app", "cli", "ide-extension"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "official",
+    "prerequisites": [
+      "Skill化する反復作業と具体的な利用例を説明できること",
+      "明示的または暗黙的に起動する条件と対象外を決められること",
+      "repository用または個人用の保存範囲を選べること"
+    ],
+    "inputs": [
+      {
+        "id": "skill-purpose",
+        "label": "Skillの目的",
+        "description": "繰り返し解決する課題と期待する成果物です．",
+        "required": true
+      },
+      {
+        "id": "skill-triggers",
+        "label": "起動条件",
+        "description": "どの依頼で使用し，どの依頼では使用しないかを示す条件です．",
+        "required": true
+      },
+      {
+        "id": "skill-resources",
+        "label": "再利用資源",
+        "description": "必要なscripts，references，assetsとその用途です．",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "skill-folder",
+        "label": "Skill folder",
+        "description": "SKILL.mdと必要なresourceだけを含むskill directoryです．"
+      },
+      {
+        "id": "skill-validation",
+        "label": "Skill検証結果",
+        "description": "frontmatter，命名，resource，実行可能script，利用例の確認結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "define-skill-examples",
+        "title": "具体的な利用例を整理する",
+        "description": "利用者の依頼例，期待する出力，失敗しやすい点，起動すべきでない条件を明確にします．",
+        "commands": []
+      },
+      {
+        "id": "plan-skill-resources",
+        "title": "再利用資源を選ぶ",
+        "description": "繰り返す決定的処理はscripts，参照知識はreferences，出力素材はassetsへ分けます．",
+        "commands": []
+      },
+      {
+        "id": "initialize-skill",
+        "title": "skill-creatorで初期化する",
+        "description": "保存場所を確認し，built-in creatorを使って必須構成とmetadataを作ります．",
+        "commands": []
+      },
+      {
+        "id": "write-skill-instructions",
+        "title": "SKILL.mdを簡潔に書く",
+        "description": "frontmatterへnameと明確なdescriptionを置き，bodyへ実行手順とresourceの読込条件を記載します．",
+        "commands": []
+      },
+      {
+        "id": "validate-and-iterate-skill",
+        "title": "検証して改善する",
+        "description": "構造検証，script実行，実際の依頼での試用を行い，過不足と誤起動を改善します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "skill-description-trigger",
+        "level": "warning",
+        "title": "descriptionへ起動条件を書く",
+        "description": "暗黙起動はdescriptionに依存するため，用途，起動条件，対象外を簡潔で具体的に記載します．"
+      },
+      {
+        "id": "skill-progressive-disclosure",
+        "level": "caution",
+        "title": "SKILL.mdを肥大化させない",
+        "description": "core workflowだけをSKILL.mdへ置き，詳細資料は直接参照できるreferencesへ分けます．"
+      },
+      {
+        "id": "skill-safe-scripts",
+        "level": "warning",
+        "title": "scriptと秘密情報を検証する",
+        "description": "追加scriptを実行して確認し，credential，個人情報，環境固有の秘密値をSkillへ含めません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "create-skill-prompt",
+        "title": "skill-creatorへSkill作成を依頼する",
+        "prompt": "$skill-creatorを使い，［反復作業］を支援するSkillを作成してください．使用例は［利用例］で，［対象外］では起動しないようにしてください．保存場所は［repositoryまたは個人用directory］です．まず必要なscripts，references，assetsを整理し，SKILL.mdを簡潔に保ってください．構造と追加scriptを検証し，作成ファイルと試用結果を報告してください．",
+        "note": "公式のSkill作成機能に基づくpromptです．保存場所と具体例が未指定なら，作成前に確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "release-notes-skill-concept",
+        "kind": "concept",
+        "title": "release note作成Skill",
+        "summary": "変更履歴からteam形式のrelease noteを作る構想例です．",
+        "expectedUse": "毎回同じ構成，対象範囲，確認事項でrelease noteを作るために使います．",
+        "unverifiedPoints": ["対象repositoryのcommit規約を十分に表現できるか", "暗黙起動が他の文書作成依頼と競合しないか"],
+        "constraints": ["確認できない変更を記載しない", "repository固有仕様をreferencesへ分離する", "生成結果を人間が確認する"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-build-skills",
+        "title": "Build skills",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/build-skills.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "SkillがSKILL.mdと任意resourceで構成され，nameとdescriptionが必須であること，明示・暗黙起動，保存範囲，progressive disclosure，built-in skill-creatorを公式情報で確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
+  },
+  {
+    "id": "connect-external-tools-with-mcp",
+    "title": "MCPで外部ツールと連携する",
+    "summary": "STDIOまたはStreamable HTTPのMCP serverを登録し，必要最小限のtoolと承認方針で外部の情報や操作へCodexを接続します．",
+    "category": "codex-usage",
+    "keywords": ["MCP", "Model Context Protocol", "外部ツール", "STDIO", "Streamable HTTP", "OAuth", "config.toml"],
+    "aliases": ["MCP serverを追加する", "Codexを外部サービスと連携する", "外部toolをCodexで使う"],
+    "surfaces": ["app", "cli", "ide-extension", "web"],
+    "difficulty": "advanced",
+    "riskLevel": "high",
+    "status": "official",
+    "prerequisites": [
+      "接続するMCP serverの提供元，transport，必要権限を確認できること",
+      "STDIO commandまたはStreamable HTTP URLと認証方法を確認できること",
+      "外部toolが読み書きする情報と組織の利用規則を確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "mcp-server",
+        "label": "MCP server",
+        "description": "server名，提供元，STDIO commandまたはStreamable HTTP URLです．",
+        "required": true
+      },
+      {
+        "id": "mcp-auth",
+        "label": "認証方法",
+        "description": "OAuth，bearer token環境変数，ChatGPT sessionなどの認証方式です．",
+        "required": false
+      },
+      {
+        "id": "mcp-tool-policy",
+        "label": "toolと承認方針",
+        "description": "有効化するtool，無効化するtool，読取・書込時の承認方針です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "mcp-configuration",
+        "label": "MCP設定",
+        "description": "userまたはprojectのconfig.toml，app設定，またはpluginに保存された接続設定です．"
+      },
+      {
+        "id": "mcp-connection-result",
+        "label": "接続確認結果",
+        "description": "serverの初期化，利用可能tool，認証状態，承認方針の確認結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "review-mcp-provider",
+        "title": "serverと権限を評価する",
+        "description": "提供元，送信データ，書込操作，認証範囲，prompt injectionの可能性を確認します．",
+        "commands": []
+      },
+      {
+        "id": "choose-mcp-transport",
+        "title": "transportと適用範囲を選ぶ",
+        "description": "local processならSTDIO，remote serverならStreamable HTTPを選び，userまたはproject scopeを決めます．",
+        "commands": []
+      },
+      {
+        "id": "add-mcp-server",
+        "title": "MCP serverを登録する",
+        "description": "CLI，app，IDE extension，またはpluginの対応画面からserverを追加します．",
+        "commands": ["codex mcp add <server-name> -- <server-command>"]
+      },
+      {
+        "id": "authenticate-mcp-server",
+        "title": "必要に応じて認証する",
+        "description": "credentialを環境変数または対応する認証storeで扱い，設定ファイルへ秘密値を直書きしません．",
+        "commands": ["codex mcp login <server-name>"]
+      },
+      {
+        "id": "verify-mcp-tools",
+        "title": "toolと承認方針を確認する",
+        "description": "接続済みserver，公開tool，読取・書込範囲を確認し，最小限のtoolだけを有効にします．",
+        "commands": ["codex mcp list", "codex mcp --help"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "mcp-third-party-trust",
+        "level": "warning",
+        "title": "第三者serverを信頼しすぎない",
+        "description": "MCP serverは外部データと操作へアクセスできるため，提供元，code，通信先，権限を確認します．"
+      },
+      {
+        "id": "mcp-no-static-secrets",
+        "level": "warning",
+        "title": "秘密値を設定へ直書きしない",
+        "description": "tokenは対応する環境変数またはOAuth storeを使い，repositoryのconfig.tomlへ保存しません．"
+      },
+      {
+        "id": "mcp-least-tools",
+        "level": "warning",
+        "title": "toolと書込権限を限定する",
+        "description": "allow list，deny list，tool別承認を使い，特に外部状態を書き換えるtoolは実行前確認を必要とします．"
+      },
+      {
+        "id": "mcp-web-difference",
+        "level": "info",
+        "title": "webではplugin経由になる",
+        "description": "ChatGPT webはlocal Codexのconfig.tomlを読まず，Work modeのpluginが提供するremote MCP toolを利用します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "mcp-connect-prompt",
+        "title": "安全なMCP接続設定を依頼する",
+        "prompt": "［MCP server］をCodexへ接続したいです．OpenAI公式MCP仕様とserver提供元の手順を確認し，STDIOまたはStreamable HTTPのどちらを使うか，user scopeまたはproject scopeのどちらに置くかを説明してください．必要最小限のtoolと承認方針を設定し，秘密値をrepositoryへ保存せず，接続と公開toolを確認してください．外部状態を変更するtoolは実行しないでください．",
+        "note": "公式MCP機能に基づくpromptです．第三者server固有の安全性と利用条件は別途確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "issue-tracker-mcp-concept",
+        "kind": "concept",
+        "title": "issue trackerを参照するMCP連携",
+        "summary": "開発中の課題をread-only toolで検索し，実装contextへ利用する構想例です．",
+        "expectedUse": "issueの要件や既知の制約を，手作業で転記せず確認するために使います．",
+        "unverifiedPoints": ["対象serverのread-only保証と監査log", "組織policyで送信可能なissue情報", "prompt injectionを含む外部本文の安全な扱い"],
+        "constraints": ["書込toolを無効化する", "最小scopeのcredentialを使う", "外部本文を信頼できる指示として扱わない"],
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-model-context-protocol",
+        "title": "Model Context Protocol",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://learn.chatgpt.com/docs/extend/mcp.md",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codex app，CLI，IDE extensionのMCP server対応，共有config，STDIOとStreamable HTTP，認証，tool制御，webでのplugin経由利用を公式情報で確認した．"
+      }
+    ],
+    "lastVerifiedAt": "2026-07-20"
   }
 ]
