@@ -5,10 +5,12 @@ import {
 import type {
   CodexRecipe,
   Difficulty,
+  FreshnessStatus,
   RecipeStatus,
   RiskLevel,
   SynonymGroup,
 } from '../types/recipe'
+import { calculateRecipeFreshness } from '../freshness/contentFreshness.mjs'
 
 export interface SearchFilterState {
   query: string
@@ -18,6 +20,7 @@ export interface SearchFilterState {
   statuses: RecipeStatus[]
   surfaces: string[]
   outputs: string[]
+  freshnesses: FreshnessStatus[]
 }
 
 export interface SearchFilterOptions {
@@ -27,6 +30,7 @@ export interface SearchFilterOptions {
   statuses: readonly RecipeStatus[]
   surfaces: readonly string[]
   outputs: readonly string[]
+  freshnesses: readonly FreshnessStatus[]
 }
 
 export const difficultyOptions: readonly Difficulty[] = [
@@ -45,6 +49,13 @@ export const statusOptions: readonly RecipeStatus[] = [
   'experimental',
 ]
 
+export const freshnessOptions: readonly FreshnessStatus[] = [
+  'current',
+  'check-soon',
+  'stale',
+  'unknown',
+]
+
 export function createEmptySearchFilterState(): SearchFilterState {
   return {
     query: '',
@@ -54,6 +65,7 @@ export function createEmptySearchFilterState(): SearchFilterState {
     statuses: [],
     surfaces: [],
     outputs: [],
+    freshnesses: [],
   }
 }
 
@@ -92,7 +104,11 @@ export function filterRecipeResults(
       (filterState.outputs.length === 0 ||
         recipe.outputs.some((output) =>
           filterState.outputs.includes(output.label),
-        )),
+        )) &&
+      matchesSelectedValue(
+        filterState.freshnesses,
+        calculateRecipeFreshness(recipe).status,
+      ),
   )
 }
 
@@ -121,6 +137,10 @@ export function parseSearchFilterState(
     statuses: uniqueValidValues(parameters.getAll('status'), options.statuses),
     surfaces: uniqueValidValues(parameters.getAll('surface'), options.surfaces),
     outputs: uniqueValidValues(parameters.getAll('output'), options.outputs),
+    freshnesses: uniqueValidValues(
+      parameters.getAll('freshness'),
+      options.freshnesses,
+    ),
   }
 }
 
@@ -138,6 +158,7 @@ export function serializeSearchFilterState(filterState: SearchFilterState): stri
     ['status', filterState.statuses],
     ['surface', filterState.surfaces],
     ['output', filterState.outputs],
+    ['freshness', filterState.freshnesses],
   ]
 
   valuesByParameter.forEach(([parameterName, values]) => {
@@ -164,5 +185,6 @@ export function createSearchFilterOptions(
         recipeList.flatMap((recipe) => recipe.outputs.map((output) => output.label)),
       ),
     ),
+    freshnesses: freshnessOptions,
   }
 }

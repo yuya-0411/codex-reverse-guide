@@ -108,7 +108,9 @@
         "verificationStatus": "verified",
         "url": "https://developers.openai.com/codex/use-cases/codebase-onboarding",
         "lastCheckedAt": "2026-07-20",
-        "note": "既存コードベースの処理やモジュールを理解するユースケースを確認した．本項目の詳細手順は本プロジェクトによる一般例である．"
+        "note": "既存コードベースの処理やモジュールを理解するユースケースを確認した．本項目の詳細手順は本プロジェクトによる一般例である．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": null
@@ -228,7 +230,9 @@
         "verificationStatus": "verified",
         "url": "https://developers.openai.com/codex/use-cases/automation-bug-triage",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codexを利用したバグ整理のユースケースを確認した．修正手順と結果を保証する直接の出典ではないため，本項目は一般例とする．"
+        "note": "Codexを利用したバグ整理のユースケースを確認した．修正手順と結果を保証する直接の出典ではないため，本項目は一般例とする．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": null
@@ -337,7 +341,9 @@
         "verificationStatus": "unverified",
         "url": null,
         "lastCheckedAt": null,
-        "note": "README作成手順を直接説明するCodex公式一次情報は，2026-07-20時点で確認できていない．本項目は一般的な文書作成例として扱う．"
+        "note": "README作成手順を直接説明するCodex公式一次情報は，2026-07-20時点で確認できていない．本項目は一般的な文書作成例として扱う．",
+        "sourceType": "unknown",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": null
@@ -451,7 +457,9 @@
         "verificationStatus": "verified",
         "url": "https://developers.openai.com/codex/use-cases/deploy-app-or-website",
         "lastCheckedAt": "2026-07-20",
-        "note": "CodexでWebアプリを構築または更新するユースケースを確認した．本項目の技術選定と詳細手順は一般例である．"
+        "note": "CodexでWebアプリを構築または更新するユースケースを確認した．本項目の技術選定と詳細手順は一般例である．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": null
@@ -572,7 +580,9 @@
         "verificationStatus": "verified",
         "url": "https://developers.openai.com/codex/use-cases/deploy-app-or-website",
         "lastCheckedAt": "2026-07-20",
-        "note": "CodexでアプリやWebサイトを公開するユースケースを確認した．GitHub Pages固有の構成を保証する出典ではない．"
+        "note": "CodexでアプリやWebサイトを公開するユースケースを確認した．GitHub Pages固有の構成を保証する出典ではない．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       },
       {
         "id": "github-custom-pages-workflow",
@@ -582,7 +592,9 @@
         "verificationStatus": "verified",
         "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages",
         "lastCheckedAt": "2026-07-20",
-        "note": "Pages artifact，deploy job，必要権限，environmentの公式仕様を確認した．"
+        "note": "Pages artifact，deploy job，必要権限，environmentの公式仕様を確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["github-action"]
       }
     ],
     "lastVerifiedAt": null
@@ -697,7 +709,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codexへ関連ファイルやディレクトリをコンテキストとして渡すこと，AGENTS.mdへリポジトリ構成と重要ディレクトリを記載することを確認した．本項目の具体的な説明手順と構想例は本プロジェクトによる．"
+        "note": "Codexへ関連ファイルやディレクトリをコンテキストとして渡すこと，AGENTS.mdへリポジトリ構成と重要ディレクトリを記載することを確認した．本項目の具体的な説明手順と構想例は本プロジェクトによる．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -818,7 +832,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "依頼にGoal，Context，Constraints，Done whenを含め，必要に応じてテスト作成，品質確認，差分レビューまで依頼する指針を確認した．個別機能の実装結果を保証する出典ではない．"
+        "note": "依頼にGoal，Context，Constraints，Done whenを含め，必要に応じてテスト作成，品質確認，差分レビューまで依頼する指針を確認した．個別機能の実装結果を保証する出典ではない．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -933,7 +949,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "対象ファイル，制約，完了条件を具体化し，テストと差分レビューで結果を確認する指針を確認した．リファクタリングの具体的な方法は公式に明記された機能ではないため，詳細手順と応用例は一般例または構想例とする．"
+        "note": "対象ファイル，制約，完了条件を具体化し，テストと差分レビューで結果を確認する指針を確認した．リファクタリングの具体的な方法は公式に明記された機能ではないため，詳細手順と応用例は一般例または構想例とする．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1048,7 +1066,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codexへ必要なテストの作成，テストスイートの実行，lint・型検査，結果確認を依頼できることを確認した．テストケースの選定と個別結果は対象プロジェクトに依存する．"
+        "note": "Codexへ必要なテストの作成，テストスイートの実行，lint・型検査，結果確認を依頼できることを確認した．テストケースの選定と個別結果は対象プロジェクトに依存する．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1169,7 +1189,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex appの差分表示，`/review`によるベースブランチ・未commit変更・commitのレビュー，GitHub上のコードレビュー，バグ・回帰・危険なパターンの確認を公式情報で確認した．レビュー結果の完全性を保証するものではない．"
+        "note": "Codex appの差分表示，`/review`によるベースブランチ・未commit変更・commitのレビュー，GitHub上のコードレビュー，バグ・回帰・危険なパターンの確認を公式情報で確認した．レビュー結果の完全性を保証するものではない．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1309,7 +1331,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/integrated-terminal.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex appの統合ターミナルでGit操作を行えることを確認した．実際のcommitとpushにはリポジトリ権限，認証，利用者の許可が必要である．"
+        "note": "Codex appの統合ターミナルでGit操作を行えることを確認した．実際のcommitとpushにはリポジトリ権限，認証，利用者の許可が必要である．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       },
       {
         "id": "git-commit-reference",
@@ -1319,7 +1343,9 @@
         "verificationStatus": "verified",
         "url": "https://git-scm.com/docs/git-commit",
         "lastCheckedAt": "2026-07-20",
-        "note": "indexの内容をcommitとして記録する公式コマンド仕様を確認した．"
+        "note": "indexの内容をcommitとして記録する公式コマンド仕様を確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["app", "cli", "ide"]
       },
       {
         "id": "git-push-reference",
@@ -1329,7 +1355,9 @@
         "verificationStatus": "verified",
         "url": "https://git-scm.com/docs/git-push",
         "lastCheckedAt": "2026-07-20",
-        "note": "remoteへ参照と関連オブジェクトを送信する公式コマンド仕様を確認した．"
+        "note": "remoteへ参照と関連オブジェクトを送信する公式コマンド仕様を確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1463,7 +1491,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/environments/git-worktrees.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex appのworktreeからブランチを作成し，commit，push，GitHub Pull Request作成へ進めることを確認した．"
+        "note": "Codex appのworktreeからブランチを作成し，commit，push，GitHub Pull Request作成へ進めることを確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       },
       {
         "id": "github-cli-pr-create",
@@ -1473,7 +1503,9 @@
         "verificationStatus": "verified",
         "url": "https://cli.github.com/manual/gh_pr_create",
         "lastCheckedAt": "2026-07-20",
-        "note": "GitHub CLIでPull Requestを作成する公式コマンドと主要オプションを確認した．"
+        "note": "GitHub CLIでPull Requestを作成する公式コマンドと主要オプションを確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1612,7 +1644,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codexへ目標，関連ファイル，制約，完了条件を渡し，テストとレビューまで依頼する指針を確認した．Docker化の具体的な成功や本番適合を保証する出典ではない．"
+        "note": "Codexへ目標，関連ファイル，制約，完了条件を渡し，テストとレビューまで依頼する指針を確認した．Docker化の具体的な成功や本番適合を保証する出典ではない．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       },
       {
         "id": "dockerfile-reference",
@@ -1622,7 +1656,9 @@
         "verificationStatus": "verified",
         "url": "https://docs.docker.com/reference/dockerfile/",
         "lastCheckedAt": "2026-07-20",
-        "note": "Dockerfileの公式構文と命令の基礎仕様を確認した．"
+        "note": "Dockerfileの公式構文と命令の基礎仕様を確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1756,7 +1792,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/github-action.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "`openai/codex-action@v1`をCI/CD job，patch，reviewに利用できることと，権限・秘密情報・未信頼入力に関する公式注意事項を確認した．本項目はCodex Actionを必須とせず，一般的なworkflow作成例として扱う．"
+        "note": "`openai/codex-action@v1`をCI/CD job，patch，reviewに利用できることと，権限・秘密情報・未信頼入力に関する公式注意事項を確認した．本項目はCodex Actionを必須とせず，一般的なworkflow作成例として扱う．",
+        "sourceType": "official",
+        "relatedSurfaces": ["github-action"]
       },
       {
         "id": "github-actions-workflow-syntax",
@@ -1766,7 +1804,9 @@
         "verificationStatus": "verified",
         "url": "https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax",
         "lastCheckedAt": "2026-07-20",
-        "note": "GitHub Actions workflowのevent，job，permissionsなどの公式構文を確認した．"
+        "note": "GitHub Actions workflowのevent，job，permissionsなどの公式構文を確認した．",
+        "sourceType": "primary",
+        "relatedSurfaces": ["github-action"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -1900,7 +1940,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/artifacts-viewer.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex app，CLI，IDE extensionでファイルを作成・編集し，表計算ファイルなどの出力を各対応環境で確認できることを確認した．個別の集計結果や計算の正確性を保証する出典ではない．"
+        "note": "Codex app，CLI，IDE extensionでファイルを作成・編集し，表計算ファイルなどの出力を各対応環境で確認できることを確認した．個別の集計結果や計算の正確性を保証する出典ではない．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       },
       {
         "id": "openai-best-practices-aggregation",
@@ -1910,7 +1952,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/guides/best-practices.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "目標，入力ファイル，制約，完了条件，検証方法を具体化する公式指針を確認した．集計規則と検算手順は本プロジェクトによる一般例である．"
+        "note": "目標，入力ファイル，制約，完了条件，検証方法を具体化する公式指針を確認した．集計規則と検算手順は本プロジェクトによる一般例である．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -2044,7 +2088,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/developer-commands.md?surface=cli",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex CLIの対話起動，`exec`，`review`，`login`，作業ディレクトリ，承認，sandboxなどの公式コマンドとoptionを確認した．"
+        "note": "Codex CLIの対話起動，`exec`，`review`，`login`，作業ディレクトリ，承認，sandboxなどの公式コマンドとoptionを確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["cli"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -2178,7 +2224,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/environments/modes.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "ChatGPT desktop appのCodexでLocal，Worktree，Cloudを選択できることと，各実行場所の基本的な違いを確認した．"
+        "note": "ChatGPT desktop appのCodexでLocal，Worktree，Cloudを選択できることと，各実行場所の基本的な違いを確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app"]
       },
       {
         "id": "openai-desktop-app-commands",
@@ -2188,7 +2236,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/reference/commands.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "projectを開く操作，review panel，terminalなど，desktop appの公式操作を確認した．"
+        "note": "projectを開く操作，review panel，terminalなど，desktop appの公式操作を確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -2322,7 +2372,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/agent-configuration/agents-md.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codexが作業前にAGENTS.mdを読み，global，project，nestedの順に指示を構成し，近いdirectoryの指示を優先する公式仕様を確認した．"
+        "note": "Codexが作業前にAGENTS.mdを読み，global，project，nestedの順に指示を構成し，近いdirectoryの指示を優先する公式仕様を確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "cloud"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -2456,7 +2508,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/build-skills.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "SkillがSKILL.mdと任意resourceで構成され，nameとdescriptionが必須であること，明示・暗黙起動，保存範囲，progressive disclosure，built-in skill-creatorを公式情報で確認した．"
+        "note": "SkillがSKILL.mdと任意resourceで構成され，nameとdescriptionが必須であること，明示・暗黙起動，保存範囲，progressive disclosure，built-in skill-creatorを公式情報で確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"
@@ -2596,7 +2650,9 @@
         "verificationStatus": "verified",
         "url": "https://learn.chatgpt.com/docs/extend/mcp.md",
         "lastCheckedAt": "2026-07-20",
-        "note": "Codex app，CLI，IDE extensionのMCP server対応，共有config，STDIOとStreamable HTTP，認証，tool制御，webでのplugin経由利用を公式情報で確認した．"
+        "note": "Codex app，CLI，IDE extensionのMCP server対応，共有config，STDIOとStreamable HTTP，認証，tool制御，webでのplugin経由利用を公式情報で確認した．",
+        "sourceType": "official",
+        "relatedSurfaces": ["app", "cli", "ide", "web"]
       }
     ],
     "lastVerifiedAt": "2026-07-20"

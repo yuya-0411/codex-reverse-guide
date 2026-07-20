@@ -4,12 +4,14 @@ import { NotFoundPage } from './components/NotFoundPage'
 import { RecipeCard } from './components/RecipeCard'
 import { RecipeDetailPage } from './components/RecipeDetailPage'
 import { SearchFilterPanel } from './components/SearchFilterPanel'
+import { SourceMaintenancePage } from './components/SourceMaintenancePage'
 import { categories, recipes, synonyms } from './data'
 import { getRelatedRecipes } from './recipes/getRelatedRecipes'
 import {
   createGuideHash,
   createHomeHash,
   createRecipeHash,
+  createSourceMaintenanceHash,
   parseHashRoute,
 } from './routing/hashRoute'
 import { createSearchIssueUrl } from './search/createSearchIssueUrl'
@@ -40,6 +42,9 @@ function SiteHeader() {
         <div className="header-actions">
           <a className="header-guide-link" href={createGuideHash()}>
             手順書を作成
+          </a>
+          <a className="header-guide-link" href={createSourceMaintenanceHash()}>
+            鮮度管理
           </a>
           <span className="status-badge">第1版を開発中</span>
         </div>
@@ -318,6 +323,8 @@ function App() {
         ? 'Codex逆引きナビ'
         : route.page === 'guide'
           ? 'Codex作業手順書を作成する｜Codex逆引きナビ'
+          : route.page === 'source-maintenance'
+            ? '情報源の鮮度管理｜Codex逆引きナビ'
         : 'ページが見つかりません｜Codex逆引きナビ'
   }, [route.page, selectedRecipe])
 
@@ -372,6 +379,8 @@ function App() {
     ) : (
       <NotFoundPage />
     )
+  } else if (route.page === 'source-maintenance') {
+    pageContent = <SourceMaintenancePage recipeList={recipes} />
   } else {
     pageContent = <NotFoundPage />
   }

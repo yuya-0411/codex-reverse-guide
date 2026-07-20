@@ -1,9 +1,11 @@
 import {
   difficultyLabels,
+  freshnessLabels,
   getSurfaceLabel,
   riskLabels,
   statusLabels,
 } from '../presentation/recipeLabels'
+import { calculateRecipeFreshness } from '../freshness/contentFreshness.mjs'
 import { createRecipeHash } from '../routing/hashRoute'
 import type { SearchMatch } from '../search/searchRecipes'
 import type { CodexRecipe } from '../types/recipe'
@@ -18,6 +20,8 @@ export function RecipeCard({
   matches?: readonly SearchMatch[]
 }) {
   const displayedMatches = matches.slice(0, 3)
+  const freshness = calculateRecipeFreshness(recipe)
+  const needsReview = freshness.status === 'stale' || freshness.status === 'unknown'
 
   return (
     <article className="recipe-card">
@@ -60,6 +64,15 @@ export function RecipeCard({
           <dd>{recipe.surfaces.map(getSurfaceLabel).join('，')}</dd>
         </div>
       </dl>
+
+      <p className={`freshness-summary freshness--${freshness.status}`}>
+        {needsReview && <span aria-hidden="true">⚠ </span>}
+        <strong>情報の鮮度：{freshnessLabels[freshness.status]}</strong>
+        <span>最終確認日：{freshness.oldestCheckedAt ?? '不明'}</span>
+        {freshness.status === 'stale' && (
+          <span className="sr-only">この情報は人間による再確認が必要です．</span>
+        )}
+      </p>
 
       <a
         className="details-button"

@@ -2,6 +2,7 @@ export type AppRoute =
   | { page: 'home'; search: string }
   | { page: 'recipe'; recipeId: string }
   | { page: 'guide'; recipeId: string | null }
+  | { page: 'source-maintenance' }
   | { page: 'not-found' }
 
 export function parseHashRoute(hash: string): AppRoute {
@@ -20,6 +21,10 @@ export function parseHashRoute(hash: string): AppRoute {
 
   if (path === '/guide' || path === '/guide/') {
     return { page: 'guide', recipeId: null }
+  }
+
+  if (path === '/maintenance/sources' || path === '/maintenance/sources/') {
+    return { page: 'source-maintenance' }
   }
 
   const guideMatch = path.match(/^\/guide\/([^/]+)\/?$/u)
@@ -59,4 +64,8 @@ export function createGuideHash(recipeId?: string): string {
 
 export function createHomeHash(search = ''): string {
   return search === '' ? '#/' : `#/?${search}`
+}
+
+export function createSourceMaintenanceHash(): string {
+  return '#/maintenance/sources'
 }

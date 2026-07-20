@@ -9,6 +9,8 @@ export type Difficulty = 'beginner' | 'intermediate' | 'advanced'
 
 export type RiskLevel = 'low' | 'medium' | 'high'
 
+export type FreshnessStatus = 'current' | 'check-soon' | 'stale' | 'unknown'
+
 export type KnownCodexSurface =
   | 'app'
   | 'cli'
@@ -106,10 +108,31 @@ export type RecipeExample =
 export type SourceKind = 'official' | 'primary' | 'secondary' | 'unconfirmed'
 export type VerifiedSourceKind = Exclude<SourceKind, 'unconfirmed'>
 
+export type SourceType =
+  | 'official'
+  | 'official-help'
+  | 'official-github'
+  | 'primary'
+  | 'secondary'
+  | 'community'
+  | 'unknown'
+
+export type SourceSurface =
+  | 'app'
+  | 'cli'
+  | 'ide'
+  | 'cloud'
+  | 'web'
+  | 'sdk'
+  | 'github-action'
+  | 'general'
+
 interface BaseSource {
   id: string
   title: string
   publisher: string
+  sourceType: SourceType
+  relatedSurfaces: SourceSurface[]
   note: string
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   difficultyLabels,
+  freshnessLabels,
   getSurfaceLabel,
   riskLabels,
   statusLabels,
@@ -80,6 +81,7 @@ export function SearchFilterPanel({
     filterState.statuses.length +
     filterState.surfaces.length +
     filterState.outputs.length
+    + filterState.freshnesses.length
 
   const categoryOptions = filterOptions.categories.map((categoryId) => ({
     value: categoryId,
@@ -151,6 +153,17 @@ export function SearchFilterPanel({
         onChange({
           ...filterState,
           outputs: toggleValue(filterState.outputs, value),
+        }),
+    })),
+    ...filterState.freshnesses.map((value) => ({
+      key: `freshness-${value}`,
+      label: `情報の鮮度：${freshnessLabels[value]}`,
+      remove: () =>
+        onChange({
+          ...filterState,
+          freshnesses: filterState.freshnesses.filter(
+            (currentValue) => currentValue !== value,
+          ),
         }),
     })),
   ]
@@ -260,6 +273,23 @@ export function SearchFilterPanel({
               onChange({
                 ...filterState,
                 outputs: toggleValue(filterState.outputs, value),
+              })
+            }
+          />
+          <FilterGroup
+            title="情報の鮮度"
+            options={filterOptions.freshnesses.map((value) => ({
+              value,
+              label: freshnessLabels[value],
+            }))}
+            selectedValues={filterState.freshnesses}
+            onToggle={(value) =>
+              onChange({
+                ...filterState,
+                freshnesses: toggleValue(
+                  filterState.freshnesses,
+                  value,
+                ) as SearchFilterState['freshnesses'],
               })
             }
           />

@@ -3,6 +3,7 @@ import {
   createGuideHash,
   createHomeHash,
   createRecipeHash,
+  createSourceMaintenanceHash,
   parseHashRoute,
 } from './hashRoute'
 
@@ -38,6 +39,13 @@ describe('parseHashRoute', () => {
       page: 'guide',
       recipeId: 'create-readme',
     })
+  })
+
+  it('出典鮮度管理画面を判定する', () => {
+    expect(parseHashRoute('#/maintenance/sources')).toEqual({
+      page: 'source-maintenance',
+    })
+    expect(createSourceMaintenanceHash()).toBe('#/maintenance/sources')
   })
 
   it.each(['#/unknown', '#/recipes/', '#/recipes/id/extra', '#/recipes/%E0%A4%A'])(

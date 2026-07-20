@@ -2,12 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import { copyText } from '../browser/copyText'
 import {
   difficultyLabels,
+  freshnessLabels,
   formatVerifiedDate,
+  getSourceSurfaceLabel,
   getSurfaceLabel,
   riskLabels,
-  sourceKindLabels,
+  sourceTypeLabels,
   statusLabels,
 } from '../presentation/recipeLabels'
+import {
+  calculateRecipeFreshness,
+  isGitHubOfficialUrl,
+  isOpenAIOfficialSource,
+} from '../freshness/contentFreshness.mjs'
 import { createGuideHash, createRecipeHash } from '../routing/hashRoute'
 import type { CodexRecipe, RecipeExample } from '../types/recipe'
 
@@ -71,6 +78,7 @@ export function RecipeDetailPage({
   const [copyNotice, setCopyNotice] = useState('')
   const [copiedPromptId, setCopiedPromptId] = useState<string | null>(null)
   const noticeTimerRef = useRef<number | undefined>(undefined)
+  const recipeFreshness = calculateRecipeFreshness(recipe)
 
   useEffect(
     () => () => {
@@ -263,29 +271,69 @@ export function RecipeDetailPage({
               )}
             </section>
 
-            <section className="detail-section" aria-labelledby="sources-title">
+            <section className="detail-section source-freshness-section" aria-labelledby="sources-title">
               <p className="section-index">08</p>
-              <h2 id="sources-title">出典</h2>
+              <h2 id="sources-title">情報源と鮮度</h2>
+              <p className={`freshness-overview freshness--${recipeFreshness.status}`}>
+                <strong>項目全体：{freshnessLabels[recipeFreshness.status]}</strong>
+                <span>
+                  最も古い出典確認日：{recipeFreshness.oldestCheckedAt ?? '不明'}
+                </span>
+              </p>
               <div className="source-list">
-                {recipe.sources.map((source) => (
-                  <article key={source.id}>
-                    <div>
-                      <span>{sourceKindLabels[source.kind]}</span>
-                      <span>{source.publisher}</span>
-                    </div>
-                    <h3>
-                      {source.verificationStatus === 'verified' ? (
-                        <a href={source.url} target="_blank" rel="noopener noreferrer">
-                          {source.title}<span className="external-mark" aria-hidden="true">↗</span>
-                        </a>
-                      ) : source.title}
-                    </h3>
-                    <p>{source.note}</p>
-                    <p className="source-date">
-                      最終確認日：{formatVerifiedDate(source.lastCheckedAt)}
-                    </p>
-                  </article>
-                ))}
+                {recipe.sources.map((source) => {
+                  const freshness = calculateRecipeFreshness({ sources: [source] })
+                  const isOfficial = isOpenAIOfficialSource(source)
+                  const isGitHubOfficial = isGitHubOfficialUrl(source.url)
+                  const officialLabel = isOfficial
+                    ? 'OpenAI公式'
+                    : isGitHubOfficial
+                      ? 'GitHub公式'
+                      : source.sourceType === 'primary'
+                        ? '提供元の一次情報'
+                        : '公式確認なし'
+                  return (
+                    <article key={source.id}>
+                      <div className="source-badges">
+                        <span>{sourceTypeLabels[source.sourceType]}</span>
+                        {isOfficial && <span>OpenAI公式</span>}
+                        {isGitHubOfficial && <span>GitHub公式</span>}
+                      </div>
+                      <h3>{source.title}</h3>
+                      <dl className="source-metadata">
+                        <div><dt>発行元</dt><dd>{source.publisher}</dd></div>
+                        <div>
+                          <dt>公式情報</dt>
+                          <dd>{officialLabel}</dd>
+                        </div>
+                        <div>
+                          <dt>対象Codex環境</dt>
+                          <dd>{source.relatedSurfaces.map(getSourceSurfaceLabel).join('，')}</dd>
+                        </div>
+                        <div>
+                          <dt>最終確認日</dt>
+                          <dd>{formatVerifiedDate(source.lastCheckedAt)}</dd>
+                        </div>
+                        <div>
+                          <dt>鮮度状態</dt>
+                          <dd className={`freshness-text freshness--${freshness.status}`}>
+                            {freshnessLabels[freshness.status]}
+                          </dd>
+                        </div>
+                      </dl>
+                      {source.verificationStatus === 'verified' && source.url ? (
+                        <p>
+                          <a href={source.url} target="_blank" rel="noopener noreferrer">
+                            出典を開く<span className="external-mark" aria-hidden="true">↗</span>
+                          </a>
+                        </p>
+                      ) : (
+                        <p className="muted-text">出典URLは未確認です．</p>
+                      )}
+                      <p><strong>補足：</strong>{source.note}</p>
+                    </article>
+                  )
+                })}
               </div>
             </section>
 
