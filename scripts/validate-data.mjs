@@ -10,6 +10,13 @@ import {
   isOpenAIOfficialUrl,
   isValidDateString,
 } from '../src/freshness/contentFreshness.mjs'
+import {
+  CANDIDATE_STATUSES,
+  OFFICIAL_SOURCE_KINDS,
+  PRODUCT_SCOPES,
+  isOfficialAllowedUrl,
+  isUrlInSourceScope,
+} from '../src/official-sync/officialContent.mjs'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDirectory = path.join(projectRoot, 'src', 'data')
@@ -595,17 +602,95 @@ function validateRecipes(recipes, categoryIds) {
   detectDuplicateIds(recipes, 'recipes.json')
 }
 
-const [recipes, categories, glossary, synonyms] = await Promise.all([
+function validateOfficialSources(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) {
+    errors.push('official-sources.json: 1件以上の配列が必要です．')
+    return
+  }
+  const kinds = new Set(OFFICIAL_SOURCE_KINDS)
+  sources.forEach((source, index) => {
+    const location = `official-sources.json[${index}]`
+    if (!requireRecord(source, location)) return
+    requireId(source, location)
+    requireString(source, 'name', location)
+    const entryUrl = requireString(source, 'entryUrl', location)
+    requireEnum(source, 'sourceKind', kinds, location)
+    requireString(source, 'publisher', location)
+    requireBoolean(source, 'enabled', location)
+    requireString(source, 'note', location)
+    const allowedHosts = requireStringArray(source, 'allowedHosts', location, { allowEmpty: false })
+    requireStringArray(source, 'includePatterns', location)
+    requireStringArray(source, 'excludePatterns', location)
+    if (!Number.isInteger(source.crawlDepth) || source.crawlDepth < 0 || source.crawlDepth > 2) errors.push(`${location}.crawlDepth: 0から2の整数が必要です．`)
+    if (source.lastSyncedAt !== null && (typeof source.lastSyncedAt !== 'string' || Number.isNaN(Date.parse(source.lastSyncedAt)))) errors.push(`${location}.lastSyncedAt: ISO日時またはnullが必要です．`)
+    if (entryUrl && (!isOfficialAllowedUrl(entryUrl, allowedHosts) || !isUrlInSourceScope(entryUrl, source))) errors.push(`${location}.entryUrl: 許可済み公式URLとinclude／exclude規則を満たす必要があります：${entryUrl}`)
+  })
+  detectDuplicateIds(sources, 'official-sources.json')
+}
+
+function validateOfficialCandidates(candidates, sourceIds, label = 'official-candidates.json') {
+  if (!Array.isArray(candidates)) {
+    errors.push(`${label}: 配列が必要です．`)
+    return
+  }
+  const kinds = new Set(OFFICIAL_SOURCE_KINDS)
+  const statuses = new Set(CANDIDATE_STATUSES)
+  const products = new Set(PRODUCT_SCOPES)
+  candidates.forEach((candidate, index) => {
+    const location = `${label}[${index}]`
+    if (!requireRecord(candidate, location)) return
+    requireId(candidate, location)
+    const sourceId = requireString(candidate, 'sourceId', location)
+    const sourceUrl = requireString(candidate, 'sourceUrl', location)
+    const canonicalUrl = requireString(candidate, 'canonicalUrl', location)
+    requireEnum(candidate, 'sourceKind', kinds, location)
+    requireString(candidate, 'officialTitle', location)
+    if (typeof candidate.officialSummary !== 'string') errors.push(`${location}.officialSummary: 文字列が必要です．`)
+    requireStringArray(candidate, 'categories', location)
+    requireStringArray(candidate, 'taskTypes', location)
+    requireEnum(candidate, 'productScope', products, location)
+    requireStringArray(candidate, 'relatedLinks', location)
+    requireBoolean(candidate, 'hasBestFor', location)
+    requireBoolean(candidate, 'hasStarterPrompt', location)
+    requireEnum(candidate, 'status', statuses, location)
+    requireStringArray(candidate, 'matchedRecipeIds', location)
+    requireString(candidate, 'matchReason', location)
+    if (typeof candidate.reviewNotes !== 'string') errors.push(`${location}.reviewNotes: 文字列が必要です．`)
+    requireString(candidate, 'contentHash', location)
+    for (const key of ['discoveredAt', 'lastSeenAt']) if (typeof candidate[key] !== 'string' || Number.isNaN(Date.parse(candidate[key]))) errors.push(`${location}.${key}: ISO日時が必要です．`)
+    if (sourceUrl && !isOfficialAllowedUrl(sourceUrl)) errors.push(`${location}.sourceUrl: 許可済み公式URLが必要です．`)
+    if (canonicalUrl && !isOfficialAllowedUrl(canonicalUrl)) errors.push(`${location}.canonicalUrl: 許可済み公式URLが必要です．`)
+    if (sourceId && !sourceIds.has(sourceId)) errors.push(`${location}.sourceId: 存在しない取得元です：${sourceId}`)
+  })
+  detectDuplicateIds(candidates, label)
+}
+
+function validateSyncState(state) {
+  if (!requireRecord(state, 'source-sync-state.json')) return
+  if (!Number.isInteger(state.removedAfterConsecutiveMisses) || state.removedAfterConsecutiveMisses < 2) errors.push('source-sync-state.json.removedAfterConsecutiveMisses: 2以上の整数が必要です．')
+  if (!isRecord(state.missingCounts)) errors.push('source-sync-state.json.missingCounts: オブジェクトが必要です．')
+  if (!Array.isArray(state.lastFailures) || !Array.isArray(state.lastParseWarnings)) errors.push('source-sync-state.json: 警告一覧は配列が必要です．')
+}
+
+const [recipes, categories, glossary, synonyms, officialSources, officialCandidates, ignoredCandidates, syncState] = await Promise.all([
   readJson('recipes.json'),
   readJson('categories.json'),
   readJson('glossary.json'),
   readJson('synonyms.json'),
+  readJson('official-sources.json'),
+  readJson('official-candidates.json'),
+  readJson('ignored-candidates.json'),
+  readJson('source-sync-state.json'),
 ])
 
 const categoryIds = validateCategories(categories)
 validateGlossary(glossary)
 validateSynonyms(synonyms)
 validateRecipes(recipes, categoryIds)
+validateOfficialSources(officialSources)
+validateOfficialCandidates(officialCandidates, new Set(officialSources.map((source) => source.id)))
+validateOfficialCandidates(ignoredCandidates, new Set(officialSources.map((source) => source.id)), 'ignored-candidates.json')
+validateSyncState(syncState)
 
 if (warnings.length > 0) {
   console.warn(`データ警告（${warnings.length}件）．`)
@@ -618,6 +703,6 @@ if (errors.length > 0) {
   process.exitCode = 1
 } else {
   console.log(
-    `データ検証に成功しました：逆引き項目 ${recipes.length}件，カテゴリ ${categories.length}件，用語 ${glossary.length}件，類義語 ${synonyms.length}グループ．`,
+    `データ検証に成功しました：逆引き項目 ${recipes.length}件，カテゴリ ${categories.length}件，用語 ${glossary.length}件，類義語 ${synonyms.length}グループ，公式候補 ${officialCandidates.length}件．`,
   )
 }

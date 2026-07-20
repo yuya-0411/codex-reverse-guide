@@ -5,6 +5,7 @@ import {
   createRecipeHash,
   createSourceMaintenanceHash,
   parseHashRoute,
+  createOfficialCandidateMaintenanceHash,
 } from './hashRoute'
 
 describe('parseHashRoute', () => {
@@ -46,6 +47,13 @@ describe('parseHashRoute', () => {
       page: 'source-maintenance',
     })
     expect(createSourceMaintenanceHash()).toBe('#/maintenance/sources')
+  })
+
+  it('公式候補管理画面を判定する', () => {
+    expect(parseHashRoute('#/maintenance/official-candidates')).toEqual({
+      page: 'official-candidate-maintenance',
+    })
+    expect(createOfficialCandidateMaintenanceHash()).toBe('#/maintenance/official-candidates')
   })
 
   it.each(['#/unknown', '#/recipes/', '#/recipes/id/extra', '#/recipes/%E0%A4%A'])(

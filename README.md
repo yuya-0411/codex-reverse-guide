@@ -89,6 +89,34 @@ https://<GitHubユーザー名>.github.io/codex-reverse-guide/
 
 `.github/workflows/check-content-freshness.yml`は毎週月曜日と手動実行時に検証・レポート生成を行い，`content-freshness-report` artifactを30日間保存します．結果はGitHubの`Actions`タブから確認できます．外部URLへのリンク切れ確認やIssue自動作成は行いません．
 
+## OpenAI公式候補の同期
+
+公式Use cases，Codexドキュメント，製品更新，Changelogから，公開候補となる短いメタデータとリンクを収集します．公開用`recipes.json`は自動変更しません．HTML構造変更，誤分類，既存項目との重複を人間が確認してからrecipe化するためです．本文とStarter prompt全文は保存しません．
+
+最初に書き込みなしで取得結果を確認します．
+
+```powershell
+npm run sync:official -- --dry-run
+```
+
+問題がなければ同期し，候補レポートを生成・確認します．レポートは`reports/official-candidates.md`と`reports/official-candidates.json`へ生成され，Git管理対象外です．
+
+```powershell
+npm run sync:official
+npm run report:official-candidates
+npm run validate:data
+```
+
+候補は`#/maintenance/official-candidates`で状態，対象製品，取得元から絞り込み，CSV／JSONとして保存できます．承認・無視の判断はダウンロードJSONとして保存するか，ひな型生成コマンドをコピーします．ブラウザからrepository内JSONを直接書き換えません．
+
+```powershell
+npm run promote:candidate -- --id <candidate-id>
+```
+
+このコマンドは`review/recipe-drafts/<candidate-id>.json`へ未確認項目とTODOを含むレビュー用ひな型を新規作成し，`recipes.json`へは追加しません．既存ファイルを上書きしないため，同じIDでは失敗します．
+
+`.github/workflows/sync-official-content.yml`は毎週水曜日と手動実行で同期，レポート，データ検証を行い，候補JSONとレポートをartifactへ14日間保存します．commit，push，Pull Request，Issue，公開recipeの変更は行いません．公式ページのHTML構造変更により，抽出できないフィールドや解析警告が発生し得るため，workflowのログとartifactを必ず人間が確認してください．
+
 ## 文書
 
 - [製品仕様](docs/specification.md)

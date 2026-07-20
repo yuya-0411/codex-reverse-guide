@@ -5,13 +5,15 @@ import { RecipeCard } from './components/RecipeCard'
 import { RecipeDetailPage } from './components/RecipeDetailPage'
 import { SearchFilterPanel } from './components/SearchFilterPanel'
 import { SourceMaintenancePage } from './components/SourceMaintenancePage'
-import { categories, recipes, synonyms } from './data'
+import { OfficialCandidateMaintenancePage } from './components/OfficialCandidateMaintenancePage'
+import { categories, officialCandidates, officialSources, recipes, synonyms } from './data'
 import { getRelatedRecipes } from './recipes/getRelatedRecipes'
 import {
   createGuideHash,
   createHomeHash,
   createRecipeHash,
   createSourceMaintenanceHash,
+  createOfficialCandidateMaintenanceHash,
   parseHashRoute,
 } from './routing/hashRoute'
 import { createSearchIssueUrl } from './search/createSearchIssueUrl'
@@ -45,6 +47,9 @@ function SiteHeader() {
           </a>
           <a className="header-guide-link" href={createSourceMaintenanceHash()}>
             鮮度管理
+          </a>
+          <a className="header-guide-link" href={createOfficialCandidateMaintenanceHash()}>
+            公式候補
           </a>
           <span className="status-badge">第1版を開発中</span>
         </div>
@@ -325,6 +330,8 @@ function App() {
           ? 'Codex作業手順書を作成する｜Codex逆引きナビ'
           : route.page === 'source-maintenance'
             ? '情報源の鮮度管理｜Codex逆引きナビ'
+          : route.page === 'official-candidate-maintenance'
+            ? 'OpenAI公式候補の管理｜Codex逆引きナビ'
         : 'ページが見つかりません｜Codex逆引きナビ'
   }, [route.page, selectedRecipe])
 
@@ -381,6 +388,8 @@ function App() {
     )
   } else if (route.page === 'source-maintenance') {
     pageContent = <SourceMaintenancePage recipeList={recipes} />
+  } else if (route.page === 'official-candidate-maintenance') {
+    pageContent = <OfficialCandidateMaintenancePage candidateList={officialCandidates} sourceList={officialSources} />
   } else {
     pageContent = <NotFoundPage />
   }
