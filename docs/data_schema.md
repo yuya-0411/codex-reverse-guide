@@ -192,14 +192,33 @@ SynonymGroup
 
 絞り込みには`category`，`difficulty`，`riskLevel`，`status`，`surfaces`，`outputs[].label`を使用する．同じフィルタ内はOR，異なるフィルタと検索語の間はANDとして扱う．フィルタ用の値をJSONへ重複して追加せず，既存フィールドから選択肢を生成する．
 
-## 11．拡張方針
+## 11．OpenAI公式候補データ
+
+`official-sources.json`は取得元を管理し，`id`，`name`，`entryUrl`，`sourceKind`，`publisher`，`allowedHosts`，`enabled`，`crawlDepth`，`includePatterns`，`excludePatterns`，`lastSyncedAt`，`note`を持つ．`sourceKind`は`use-case-index`，`use-case-detail`，`documentation`，`whats-new`，`changelog`とする．
+
+`official-candidates.json`は公開前の候補であり，次を保持する．
+
+| 区分 | フィールド |
+| --- | --- |
+| 識別・出典 | `id`，`sourceId`，`sourceUrl`，`canonicalUrl`，`sourceKind` |
+| 抽出情報 | `officialTitle`，`officialSummary`，`categories`，`taskTypes`，`difficulty`，`timeHorizon`，`productScope`，`relatedLinks`，`hasBestFor`，`hasStarterPrompt` |
+| 同期状態 | `discoveredAt`，`lastSeenAt`，`sourceLastModified`，`contentHash`，`status` |
+| レビュー | `matchedRecipeIds`，`matchReason`，`reviewNotes` |
+
+`status`は`new`，`review-required`，`approved`，`merged`，`ignored`，`source-changed`，`source-removed`，`productScope`は`codex`，`chatgpt`，`codex-and-chatgpt`，`unknown`とする．概要など公式HTMLに存在しない任意情報は空文字または`null`で保持し，推測で補完しない．
+
+`ignored-candidates.json`は無視判断を同期後も維持するための候補一覧，`source-sync-state.json`は最終実行日時，成功日時，連続未出現回数，取得失敗，解析警告を保持する．取得失敗がある同期では連続未出現回数を進めない．
+
+候補データは公開recipeとは独立し，`promote:candidate`も`review/recipe-drafts/`へ未確認のひな型を生成するだけとする．
+
+## 12．拡張方針
 
 - 新しい任意情報は，既存利用側を壊さない任意フィールドまたは`extensions`から始める．
 - 新しい列挙値は，TypeScript型，検証処理，語彙，表示仕様を同じ変更で更新する．
 - 必須フィールドの追加や型変更では，既存JSONの移行手順とスキーマ版管理を先に決める．
 - カテゴリIDや項目IDを変更する場合は，新旧IDの対応を残す．
 
-## 12．未決定事項
+## 13．未決定事項
 
 - JSON Schemaなど，外部ツールでも利用できる形式を併設するか．
 - `publicationState`とスキーマバージョンを導入する時期．

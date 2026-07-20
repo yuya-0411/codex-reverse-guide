@@ -1,0 +1,1 @@
+export function persistSyncWrites(dryRun: boolean, writes: { filePath: string; content: string }[], writeFileImpl: (filePath: string, content: string, encoding: string) => Promise<unknown>): Promise<number>

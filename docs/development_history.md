@@ -4,6 +4,16 @@
 
 ## 2026-07-20
 
+### OpenAI公式ページからの逆引き候補収集を実装
+
+- 公式Use cases，Codexドキュメント，製品更新，Changelogの取得元設定と，候補・無視候補・同期状態のJSONを公開recipeから分離して追加した．
+- 許可ホスト，URL正規化，redirect，canonical，timeout，制限付き再試行，User-Agent，重複除去，crawlDepth，include／exclude，待機を備えたNode.js同期処理を追加した．
+- 本文やStarter prompt全文を保存せず，短いメタデータ，リンク，存在フラグ，contentHashだけを抽出するようにした．取得・解析の部分失敗は警告として継続し，取得失敗時は既存候補を削除扱いにしない．
+- URL，タイトル，keyword，alias，既存出典による`exact`／`probable`／`none`判定，内容更新，連続未出現，ignored維持を実装した．意味的な自動統合は行わない．
+- `#/maintenance/official-candidates`へ読み取り専用の候補一覧，絞り込み，新しい順，重複・Codex限定表示，CSV／JSON保存，レビュー判断JSON，CLIコピーを追加した．
+- レビュー用recipeひな型，Markdown・JSONレポート，週次・手動GitHub Actionsを追加した．workflowはartifact保存だけを行い，自動commit，push，PR，Issue，公開recipe変更を行わない．
+- fixture HTMLとmock HTTPだけを用いて抽出，URL・redirect制約，timeout，失敗継続，重複，hash，連続未出現をテストした．外部検索ライブラリやHTML解析依存は追加していない．
+
 ### 公式情報の出典管理と鮮度管理を実装
 
 - 旧出典フィールドを保持しながら，`sourceType`と`relatedSurfaces`を全20件へ追加する安全な移行処理を実装した．OpenAI公式とGitHubなど他社の一次情報を分離した．

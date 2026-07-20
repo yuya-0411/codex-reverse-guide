@@ -11,7 +11,10 @@
     "test": "vitest run",
     "validate:data": "node scripts/validate-data.mjs",
     "check:freshness": "node scripts/check-freshness.mjs",
-    "report:freshness": "node scripts/report-freshness.mjs"
+    "report:freshness": "node scripts/report-freshness.mjs",
+    "sync:official": "node scripts/sync-official-content.mjs",
+    "report:official-candidates": "node scripts/report-official-candidates.mjs",
+    "promote:candidate": "node scripts/promote-candidate.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

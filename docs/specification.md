@@ -131,6 +131,18 @@
 - 管理ページからデータを編集する機能は提供しない．
 - 毎週のGitHub Actionsと手動実行で，データ検証，鮮度確認，Markdown・JSONレポート生成を行いartifactとして保存する．外部URLへのアクセス，Issue作成，本文更新は行わない．
 
+### 5.12 OpenAI公式候補の収集とレビュー
+
+- OpenAI公式Use cases一覧・個別ページ，Codexドキュメント，製品更新，Changelogを用途別の取得元として管理する．許可ホストは`developers.openai.com`，`learn.chatgpt.com`，`openai.com`，`help.openai.com`，`github.com/openai`へ限定する．`github.com/actions`はGitHub公式でありOpenAI公式として扱わない．
+- Node.js同期処理はredirect，canonical URL，timeout，最大2回の試行，User-Agent，URL重複除去，同一ホストへの待機，crawlDepth，include／exclude規則を適用する．ページ単位の取得・解析失敗は警告として継続する．
+- 保存対象は公式タイトル，短い概要，カテゴリ，タスク種別，難易度，所要時間，対象製品，Best for／Starter promptの存在，関連リンク，canonical URL，更新検知用hashに限定する．本文とStarter prompt全文は保存しない．
+- 対象製品はページ本文と公式表記に基づき`codex`，`chatgpt`，`codex-and-chatgpt`，`unknown`へ分類する．推測だけでCodex対象と断定しない．
+- source URL，canonical URL，タイトル，keyword，alias，既存出典の正規化比較により`exact`，`probable`，`none`を判定する．`probable`は`review-required`とし，意味的な自動統合を行わない．
+- contentHashが変化した候補を`source-changed`とする．取得結果に1回現れないだけでは削除扱いにせず，取得失敗のない同期で連続2回未出現となった場合だけ`source-removed`候補とする．`ignored`は維持する．
+- `#/maintenance/official-candidates`は候補の閲覧，絞り込み，新しい順表示，重複候補・Codex対象だけの表示，CSV／JSON保存を提供する．ブラウザからrepositoryを変更しない．
+- recipeひな型はレビュー用ディレクトリへだけ生成し，日本語タイトルと概要を未確認と明示する．公開用`recipes.json`への反映は人間が内容と出典を確認して行う．
+- 自動同期は候補とレポートをartifactへ保存するだけとし，自動commit，push，Pull Request，Issue，公開サイト更新を行わない．
+
 ## 6．第1版の対象外
 
 - ログインとユーザーアカウント

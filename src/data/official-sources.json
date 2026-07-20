@@ -1,0 +1,58 @@
+[
+  {
+    "id": "openai-codex-use-cases",
+    "name": "OpenAI Codex Use Cases",
+    "entryUrl": "https://developers.openai.com/codex/use-cases",
+    "sourceKind": "use-case-index",
+    "publisher": "OpenAI",
+    "allowedHosts": ["developers.openai.com", "learn.chatgpt.com"],
+    "enabled": true,
+    "crawlDepth": 1,
+    "includePatterns": ["https://developers.openai.com/codex/use-cases*", "https://learn.chatgpt.com/use-cases*", "https://learn.chatgpt.com/codex/use-cases*"],
+    "excludePatterns": ["https://developers.openai.com/codex/use-cases?*"],
+    "lastSyncedAt": null,
+    "note": "一覧から個別Use caseへのリンクと短いメタデータだけを収集する．"
+  },
+  {
+    "id": "openai-codex-documentation",
+    "name": "OpenAI Codex Documentation",
+    "entryUrl": "https://developers.openai.com/codex/",
+    "sourceKind": "documentation",
+    "publisher": "OpenAI",
+    "allowedHosts": ["developers.openai.com", "learn.chatgpt.com"],
+    "enabled": true,
+    "crawlDepth": 0,
+    "includePatterns": ["https://developers.openai.com/codex*", "https://learn.chatgpt.com/codex*"],
+    "excludePatterns": [],
+    "lastSyncedAt": null,
+    "note": "機能用語と関連リンクの候補確認に使用し，本文は保存しない．"
+  },
+  {
+    "id": "openai-codex-whats-new",
+    "name": "OpenAI Codex product updates",
+    "entryUrl": "https://openai.com/index/codex-for-almost-everything/",
+    "sourceKind": "whats-new",
+    "publisher": "OpenAI",
+    "allowedHosts": ["openai.com"],
+    "enabled": true,
+    "crawlDepth": 0,
+    "includePatterns": ["https://openai.com/index/codex-*"],
+    "excludePatterns": [],
+    "lastSyncedAt": null,
+    "note": "新機能候補の検出用．記事本文は保存しない．"
+  },
+  {
+    "id": "openai-codex-changelog",
+    "name": "OpenAI Codex Changelog",
+    "entryUrl": "https://help.openai.com/en/articles/11428266-codex-changelog",
+    "sourceKind": "changelog",
+    "publisher": "OpenAI",
+    "allowedHosts": ["help.openai.com"],
+    "enabled": true,
+    "crawlDepth": 0,
+    "includePatterns": ["https://help.openai.com/en/articles/11428266-codex-changelog*"],
+    "excludePatterns": [],
+    "lastSyncedAt": null,
+    "note": "既存recipeの再確認候補を検出するための変更履歴．"
+  }
+]
