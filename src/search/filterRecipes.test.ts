@@ -45,6 +45,7 @@ const options: SearchFilterOptions = {
   statuses: ['official', 'verified', 'general', 'concept', 'experimental'],
   surfaces: ['app', 'cli'],
   outputs: ['ソースコード', 'README'],
+  freshnesses: ['current', 'check-soon', 'stale', 'unknown'],
 }
 
 describe('filterRecipes', () => {
@@ -110,18 +111,28 @@ describe('filterRecipes', () => {
     expect(results.map(({ recipe }) => recipe)).toEqual([reactRecipe])
     expect(results[0]?.matches[0]?.viaSynonym).toBe(true)
   })
+
+  it('鮮度状態を既存条件と組み合わせる', () => {
+    const state: SearchFilterState = {
+      ...createEmptySearchFilterState(),
+      categories: ['documentation'],
+      freshnesses: ['unknown'],
+    }
+    expect(filterRecipes([reactRecipe, readmeRecipe], state)).toEqual([readmeRecipe])
+  })
 })
 
 describe('検索条件のURL変換', () => {
   it('不正な値と未知のパラメータを無視する', () => {
     const state = parseSearchFilterState(
-      'q=README&difficulty=unknown&difficulty=beginner&category=missing&x=1',
+      'q=README&difficulty=unknown&difficulty=beginner&category=missing&freshness=ancient&freshness=current&x=1',
       options,
     )
 
     expect(state.query).toBe('README')
     expect(state.difficulties).toEqual(['beginner'])
     expect(state.categories).toEqual([])
+    expect(state.freshnesses).toEqual(['current'])
   })
 
   it('複数の条件をURLへ保存し，同じ状態へ復元する', () => {
@@ -132,6 +143,7 @@ describe('検索条件のURL変換', () => {
       difficulties: ['beginner', 'intermediate'],
       surfaces: ['app'],
       outputs: ['ソースコード'],
+      freshnesses: ['current', 'unknown'],
     }
 
     const serialized = serializeSearchFilterState(state)

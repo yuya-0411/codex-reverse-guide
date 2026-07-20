@@ -1,10 +1,20 @@
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import {
+  FRESHNESS_LABELS,
+  SOURCE_SURFACES,
+  SOURCE_TYPES,
+  calculateRecipeFreshness,
+  isOpenAIOfficialSource,
+  isOpenAIOfficialUrl,
+  isValidDateString,
+} from '../src/freshness/contentFreshness.mjs'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dataDirectory = path.join(projectRoot, 'src', 'data')
 const errors = []
+const warnings = []
 
 const recipeStatuses = new Set([
   'official',
@@ -19,6 +29,8 @@ const cautionLevels = new Set(['info', 'caution', 'warning'])
 const exampleKinds = new Set(['verified', 'general', 'concept', 'experimental'])
 const sourceKinds = new Set(['official', 'primary', 'secondary', 'unconfirmed'])
 const sourceVerificationStatuses = new Set(['verified', 'unverified'])
+const sourceTypes = new Set(SOURCE_TYPES)
+const sourceSurfaces = new Set(SOURCE_SURFACES)
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 async function readJson(fileName) {
@@ -238,6 +250,8 @@ function validateExamples(examples, location) {
 }
 
 function validateSources(sources, location) {
+  const urlLocations = new Map()
+
   sources.forEach((source, index) => {
     const sourceLocation = `${location}[${index}]`
 
@@ -256,6 +270,59 @@ function validateSources(sources, location) {
       sourceVerificationStatuses,
       sourceLocation,
     )
+    const sourceType = requireEnum(source, 'sourceType', sourceTypes, sourceLocation)
+    const relatedSurfaces = requireStringArray(
+      source,
+      'relatedSurfaces',
+      sourceLocation,
+      { allowEmpty: false },
+    )
+    relatedSurfaces.forEach((surface) => {
+      if (typeof surface === 'string' && !sourceSurfaces.has(surface)) {
+        errors.push(`${sourceLocation}.relatedSurfaces: 不正な対象環境です：${surface}`)
+      }
+    })
+
+    const url = source.url
+    if (url === null || url === undefined || url === '') {
+      warnings.push(`${sourceLocation}.url: 出典URLがありません．`)
+    } else if (typeof url !== 'string') {
+      errors.push(`${sourceLocation}.url: URLは文字列で指定してください．`)
+    } else {
+      try {
+        const parsedUrl = new URL(url)
+        if (parsedUrl.protocol !== 'https:') {
+          errors.push(`${sourceLocation}.url: https URLが必要です．`)
+        }
+        const normalizedUrl = parsedUrl.href
+        const previousLocation = urlLocations.get(normalizedUrl)
+        if (previousLocation) {
+          errors.push(
+            `${sourceLocation}.url: 同じrecipe内でURLが重複しています（${previousLocation}）．`,
+          )
+        } else {
+          urlLocations.set(normalizedUrl, `${sourceLocation}.url`)
+        }
+      } catch {
+        errors.push(`${sourceLocation}.url: 有効なURLが必要です．`)
+      }
+    }
+
+    if (
+      sourceType !== null &&
+      ['official', 'official-help', 'official-github'].includes(sourceType) &&
+      !isOpenAIOfficialUrl(url)
+    ) {
+      errors.push(
+        `${sourceLocation}.sourceType: OpenAI公式を名乗る出典は許可済み公式URLが必要です．`,
+      )
+    }
+
+    if (source.lastCheckedAt === null || source.lastCheckedAt === undefined) {
+      warnings.push(`${sourceLocation}.lastCheckedAt: 最終確認日がありません．`)
+    } else {
+      validateDate(source.lastCheckedAt, `${sourceLocation}.lastCheckedAt`)
+    }
 
     if (verificationStatus === 'verified') {
       if (sourceKind === 'unconfirmed') {
@@ -264,29 +331,15 @@ function validateSources(sources, location) {
         )
       }
 
-      const url = requireString(source, 'url', sourceLocation)
-
-      if (url !== null) {
-        try {
-          const parsedUrl = new URL(url)
-          if (parsedUrl.protocol !== 'https:') {
-            errors.push(`${sourceLocation}.url: https URLが必要です．`)
-          }
-        } catch {
-          errors.push(`${sourceLocation}.url: 有効なURLが必要です．`)
-        }
+      if (url === null || url === undefined) {
+        warnings.push(`${sourceLocation}: 確認済み出典ですがURLを確認できません．`)
       }
-
-      validateDate(source.lastCheckedAt, `${sourceLocation}.lastCheckedAt`)
     } else if (verificationStatus === 'unverified') {
-      if (source.url !== null) {
-        errors.push(`${sourceLocation}.url: 未確認出典ではnullにしてください．`)
-      }
-      if (source.lastCheckedAt !== null) {
-        errors.push(`${sourceLocation}.lastCheckedAt: 未確認出典ではnullにしてください．`)
-      }
       if (source.kind !== 'unconfirmed') {
         errors.push(`${sourceLocation}.kind: 未確認出典ではunconfirmedにしてください．`)
+      }
+      if (sourceType !== null && sourceType !== 'unknown') {
+        errors.push(`${sourceLocation}.sourceType: 未確認出典ではunknownにしてください．`)
       }
     }
   })
@@ -492,7 +545,10 @@ function validateRecipes(recipes, categoryIds) {
     const examples = requireArray(recipe, 'examples', location)
     validateExamples(examples, `${location}.examples`)
 
-    const sources = requireArray(recipe, 'sources', location, { allowEmpty: false })
+    const sources = requireArray(recipe, 'sources', location)
+    if (sources.length === 0) {
+      warnings.push(`${location}.sources: 出典が登録されていません．`)
+    }
     validateSources(sources, `${location}.sources`)
     validateDate(recipe.lastVerifiedAt, `${location}.lastVerifiedAt`, {
       nullable: true,
@@ -513,6 +569,27 @@ function validateRecipes(recipes, categoryIds) {
     ) {
       errors.push(`${location}.sources: officialには確認済みの公式出典が必要です．`)
     }
+
+    if (!sources.some((source) => isRecord(source) && isOpenAIOfficialSource(source))) {
+      warnings.push(`${location}.sources: OpenAI公式出典がありません．`)
+    }
+
+    const freshness = calculateRecipeFreshness(recipe)
+    if (freshness.status === 'stale') {
+      warnings.push(
+        `${location}.sources: ${FRESHNESS_LABELS.stale}です（最古確認日：${freshness.oldestCheckedAt}）．`,
+      )
+    } else if (
+      freshness.status === 'unknown' &&
+      sources.some(
+        (source) =>
+          isRecord(source) &&
+          source.lastCheckedAt !== null &&
+          !isValidDateString(source.lastCheckedAt),
+      )
+    ) {
+      warnings.push(`${location}.sources: 鮮度を判定できない出典があります．`)
+    }
   })
 
   detectDuplicateIds(recipes, 'recipes.json')
@@ -529,6 +606,11 @@ const categoryIds = validateCategories(categories)
 validateGlossary(glossary)
 validateSynonyms(synonyms)
 validateRecipes(recipes, categoryIds)
+
+if (warnings.length > 0) {
+  console.warn(`データ警告（${warnings.length}件）．`)
+  warnings.forEach((warning) => console.warn(`- ${warning}`))
+}
 
 if (errors.length > 0) {
   console.error(`データ検証に失敗しました（${errors.length}件）．`)

@@ -138,6 +138,29 @@ SynonymGroup
 
 未確認出典を持つデータは，確認済み情報として表示してはならない．公開用データへ含める場合は，画面でも未確認ラベルを明示する．
 
+### 出典管理フィールド
+
+既存互換のため`kind`と`verificationStatus`を保持し，次のフィールドを追加する．
+
+| 項目 | 型 | 規則 |
+| --- | --- | --- |
+| `sourceType` | `SourceType` | `official`，`official-help`，`official-github`，`primary`，`secondary`，`community`，`unknown` |
+| `relatedSurfaces` | `SourceSurface[]` | `app`，`cli`，`ide`，`cloud`，`web`，`sdk`，`github-action`，`general`から1件以上 |
+| `lastCheckedAt` | `string \| null` | 確認済みは`YYYY-MM-DD`，未確認は`null` |
+
+`official`，`official-help`，`official-github`はOpenAI公式に限定し，許可URL規則を`src/freshness/contentFreshness.mjs`へ一元化する．`github.com/openai/`はOpenAI公式GitHub，`github.com/actions/`はGitHub公式でありOpenAI公式ではない．GitHub，Git，Dockerなど提供元自身の資料は`primary`として記録し，発行元で識別する．
+
+### 鮮度判定
+
+| 状態 | 判定 |
+| --- | --- |
+| `current` | 最古確認日から90日未満 |
+| `check-soon` | 90日以上180日未満 |
+| `stale` | 180日以上 |
+| `unknown` | 出典なし，URL・日付の欠落または不正，未来日 |
+
+複数出典では最も古い確認日を使う．日付境界はUTCの日単位で計算し，90日と180日の設定を同じ共通モジュールで管理する．欠落出典が1件でもあれば，安全側に倒して項目全体を`unknown`とする．判定は表示と報告のみに使用し，本文を変更しない．
+
 ## 9．検証規則
 
 `scripts/validate-data.mjs`は，少なくとも次を検出する．
@@ -154,6 +177,10 @@ SynonymGroup
 - `official`項目の確認済み公式出典欠落．
 - 実例種別ごとの必須項目欠落．
 - 類義語グループの語数不足，空文字，正規化後の語の重複．
+- `sourceType`と`relatedSurfaces`の不正値，出典ID・URLの項目内重複．
+- URLと日付の形式，未来日，OpenAI公式分類と許可公式URLの不一致．
+
+出典なし，URL・最終確認日の欠落，OpenAI公式出典なし，180日以上未確認は警告とする．形式不正，未来日，不正分類，重複はエラーとし，エラー時だけ終了コード1にする．
 
 検証成功時は，逆引き項目，カテゴリ，用語，類義語グループの件数を表示する．失敗時はすべての検出結果を表示し，終了コード1を返す．
 

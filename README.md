@@ -30,6 +30,8 @@ npm run dev
 ```bash
 npm run test
 npm run validate:data
+npm run check:freshness
+npm run report:freshness
 npm run lint
 npm run build
 ```
@@ -76,6 +78,16 @@ https://<GitHubユーザー名>.github.io/codex-reverse-guide/
 ログイン，データベース，管理画面，OpenAI API，投稿，課金，チャットは第1版の対象外です．
 
 検索は追加ライブラリを使わないTypeScript実装で，逆引き項目と`src/data/synonyms.json`をブラウザ内だけで照合します．検索語は外部へ自動送信しません．0件画面の追加要望リンクは，検索語をGitHub Issueの下書きへ入れるだけで，利用者がGitHub上で投稿操作を完了するまで送信されません．
+
+## 出典管理と鮮度確認
+
+各出典に情報源の種類，発行元，対象Codex環境，最終確認日を記録し，`#/maintenance/sources`の読み取り専用画面で確認できます．鮮度は最も古い出典確認日を基準として，90日未満を「確認済み」，90日以上180日未満を「近日中に再確認推奨」，180日以上を「要再確認」，日付・URLの欠落や不正を「確認日不明」とします．
+
+`npm run validate:data`は形式上のエラーと確認を要する警告を表示し，`npm run check:freshness`は現在の件数を表示します．`npm run report:freshness`は`.freshness-reports/`へMarkdownとJSONを生成します．レポートは生成物のためGit管理対象外です．
+
+出典を更新する場合は`src/data/recipes.json`の`sourceType`，`relatedSurfaces`，`lastCheckedAt`，URL，補足を人間が確認して変更し，上記3コマンドとテストを実行してください．旧形式データには`node scripts/migrate-source-data.mjs`を利用できますが，移行後の分類と対象環境は必ず人間が確認してください．検査やworkflowは，記事本文や出典を自動で書き換えません．
+
+`.github/workflows/check-content-freshness.yml`は毎週月曜日と手動実行時に検証・レポート生成を行い，`content-freshness-report` artifactを30日間保存します．結果はGitHubの`Actions`タブから確認できます．外部URLへのリンク切れ確認やIssue自動作成は行いません．
 
 ## 文書
 
