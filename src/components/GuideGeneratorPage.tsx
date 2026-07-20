@@ -135,6 +135,7 @@ export function GuideGeneratorPage({
           <aside className="privacy-notice" aria-label="プライバシーに関する案内">
             <strong>入力内容は外部へ送信しません．</strong>
             <span>OpenAI APIやバックエンドを使用せず，このブラウザ内だけで処理します．</span>
+            <span>入力内容と生成結果は保存されず，ページを再読み込みすると失われます．</span>
           </aside>
         </header>
 
@@ -312,6 +313,9 @@ export function GuideGeneratorPage({
               </button>
             </div>
           </div>
+          <p className="print-note">
+            PDFとして保存する場合はブラウザ印刷を使用します．表示結果はブラウザによって異なる場合があります．
+          </p>
 
           {generatedMarkdown === '' ? (
             <div className="guide-output-empty">

@@ -104,22 +104,24 @@ export type RecipeExample =
   | ExperimentalExample
 
 export type SourceKind = 'official' | 'primary' | 'secondary' | 'unconfirmed'
+export type VerifiedSourceKind = Exclude<SourceKind, 'unconfirmed'>
 
 interface BaseSource {
   id: string
   title: string
   publisher: string
-  kind: SourceKind
   note: string
 }
 
 export interface VerifiedSource extends BaseSource {
+  kind: VerifiedSourceKind
   verificationStatus: 'verified'
   url: string
   lastCheckedAt: string
 }
 
 export interface UnverifiedSource extends BaseSource {
+  kind: 'unconfirmed'
   verificationStatus: 'unverified'
   url: null
   lastCheckedAt: null

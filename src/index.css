@@ -1436,6 +1436,13 @@ h2 {
   cursor: not-allowed;
 }
 
+.print-note {
+  margin: -10px 0 24px;
+  color: #5d6965;
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
 .guide-output-empty {
   padding: clamp(38px, 7vw, 68px) 20px;
   border: 1px dashed #8d9b97;
@@ -1820,6 +1827,7 @@ h2 {
   .guide-hero,
   .guide-form,
   .guide-output-heading,
+  .print-note,
   .guide-editor {
     display: none !important;
   }

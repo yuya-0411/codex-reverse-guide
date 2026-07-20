@@ -249,7 +249,7 @@ function validateSources(sources, location) {
     requireString(source, 'title', sourceLocation)
     requireString(source, 'publisher', sourceLocation)
     requireString(source, 'note', sourceLocation)
-    requireEnum(source, 'kind', sourceKinds, sourceLocation)
+    const sourceKind = requireEnum(source, 'kind', sourceKinds, sourceLocation)
     const verificationStatus = requireEnum(
       source,
       'verificationStatus',
@@ -258,6 +258,12 @@ function validateSources(sources, location) {
     )
 
     if (verificationStatus === 'verified') {
+      if (sourceKind === 'unconfirmed') {
+        errors.push(
+          `${sourceLocation}.kind: 確認済み出典ではofficial，primary，secondaryのいずれかが必要です．`,
+        )
+      }
+
       const url = requireString(source, 'url', sourceLocation)
 
       if (url !== null) {

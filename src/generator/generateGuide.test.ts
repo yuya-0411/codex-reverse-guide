@@ -112,5 +112,10 @@ describe('sanitizeFileName', () => {
   it('空文字と予約名を安全な名前へ変換する', () => {
     expect(sanitizeFileName('  ')).toBe('codex-work-guide')
     expect(sanitizeFileName('CON')).toBe('_CON')
+    expect(sanitizeFileName('CON.txt')).toBe('_CON.txt')
+  })
+
+  it('C0およびC1制御文字を除去する', () => {
+    expect(sanitizeFileName('作業\u0007手順\u0085書')).toBe('作業手順書')
   })
 })

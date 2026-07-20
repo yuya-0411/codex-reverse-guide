@@ -2,7 +2,7 @@
 
 「やりたいこと」や「困りごと」からCodexの使い方を探し，注意事項，サンプルプロンプト，実例を確認しながら，手順書を作成できる日本語Webアプリです．
 
-現在は初期開発段階です．収録済みの逆引き項目を検索して詳細を確認し，プロジェクト条件に合わせたCodex作業手順書をブラウザ内で生成できます．
+第1版MVPの主要機能は実装済みで，公開前の品質確認段階です．収録済みの逆引き項目を検索して詳細を確認し，プロジェクト条件に合わせたCodex作業手順書をブラウザ内で生成できます．
 
 ## 技術構成
 
@@ -16,7 +16,7 @@
 
 ## クイックスタート
 
-Node.jsとnpmを用意し，リポジトリのルートで次のコマンドを実行します．
+Node.js 24とnpmを用意し，リポジトリのルートで次のコマンドを実行します．
 
 ```bash
 npm install
@@ -48,7 +48,7 @@ npm run build
 2. `Build and deployment`の`Source`で`GitHub Actions`を選ぶ．
 3. 必要に応じて，`Settings`の`Environments`にある`github-pages`環境で，デプロイ元を`main`ブランチに制限する．
 
-設定後，確認済みの変更を人間がcommitし，`main`ブランチへpushします．`.github/workflows/deploy-pages.yml`が`npm ci`と`npm run build`を実行し，`dist/`をGitHub Pagesへデプロイします．進行状況はリポジトリの`Actions`タブで確認できます．
+設定後，確認済みの変更を人間がcommitし，`main`ブランチへpushします．`.github/workflows/deploy-pages.yml`が`npm ci`，`npm run lint`，`npm run test`，`npm run build`を実行し，すべて成功した場合に`dist/`をGitHub Pagesへデプロイします．進行状況はリポジトリの`Actions`タブで確認できます．
 
 公開URLは次の形式です．`<GitHubユーザー名>`をリポジトリ所有者のユーザー名またはOrganization名へ置き換えてください．
 

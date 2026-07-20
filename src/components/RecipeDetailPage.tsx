@@ -144,25 +144,33 @@ export function RecipeDetailPage({
             <section className="detail-section" aria-labelledby="prerequisites-title">
               <p className="section-index">01</p>
               <h2 id="prerequisites-title">前提条件</h2>
-              <ul className="plain-list">
-                {recipe.prerequisites.map((prerequisite) => (
-                  <li key={prerequisite}>{prerequisite}</li>
-                ))}
-              </ul>
+              {recipe.prerequisites.length > 0 ? (
+                <ul className="plain-list">
+                  {recipe.prerequisites.map((prerequisite) => (
+                    <li key={prerequisite}>{prerequisite}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted-text">登録されている前提条件はありません．</p>
+              )}
             </section>
 
             <section className="detail-section" aria-labelledby="inputs-title">
               <p className="section-index">02</p>
               <h2 id="inputs-title">Codexへ渡す入力</h2>
-              <div className="definition-cards">
-                {recipe.inputs.map((input) => (
-                  <article key={input.id}>
-                    <h3>{input.label}</h3>
-                    <span className="required-label">{input.required ? '必須' : '任意'}</span>
-                    <p>{input.description}</p>
-                  </article>
-                ))}
-              </div>
+              {recipe.inputs.length > 0 ? (
+                <div className="definition-cards">
+                  {recipe.inputs.map((input) => (
+                    <article key={input.id}>
+                      <h3>{input.label}</h3>
+                      <span className="required-label">{input.required ? '必須' : '任意'}</span>
+                      <p>{input.description}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted-text">登録されている入力項目はありません．</p>
+              )}
             </section>
 
             <section className="detail-section" aria-labelledby="outputs-title">
@@ -198,15 +206,19 @@ export function RecipeDetailPage({
             <section className="detail-section" aria-labelledby="cautions-title">
               <p className="section-index">05</p>
               <h2 id="cautions-title">注意事項</h2>
-              <div className="caution-list">
-                {recipe.cautions.map((caution) => (
-                  <article className={`caution-item caution-item--${caution.level}`} key={caution.id}>
-                    <p className="caution-level">{cautionLevelLabels[caution.level]}</p>
-                    <h3>{caution.title}</h3>
-                    <p>{caution.description}</p>
-                  </article>
-                ))}
-              </div>
+              {recipe.cautions.length > 0 ? (
+                <div className="caution-list">
+                  {recipe.cautions.map((caution) => (
+                    <article className={`caution-item caution-item--${caution.level}`} key={caution.id}>
+                      <p className="caution-level">{cautionLevelLabels[caution.level]}</p>
+                      <h3>{caution.title}</h3>
+                      <p>{caution.description}</p>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted-text">登録されている注意事項はありません．</p>
+              )}
             </section>
 
             <section className="detail-section" aria-labelledby="prompts-title">
@@ -235,16 +247,20 @@ export function RecipeDetailPage({
             <section className="detail-section" aria-labelledby="examples-title">
               <p className="section-index">07</p>
               <h2 id="examples-title">実例</h2>
-              <div className="example-list">
-                {recipe.examples.map((example) => (
-                  <article className="example-card" key={example.id}>
-                    <p className="example-kind">{statusLabels[example.kind]}</p>
-                    <h3>{example.title}</h3>
-                    <p>{example.summary}</p>
-                    <ExampleDetails example={example} />
-                  </article>
-                ))}
-              </div>
+              {recipe.examples.length > 0 ? (
+                <div className="example-list">
+                  {recipe.examples.map((example) => (
+                    <article className="example-card" key={example.id}>
+                      <p className="example-kind">{statusLabels[example.kind]}</p>
+                      <h3>{example.title}</h3>
+                      <p>{example.summary}</p>
+                      <ExampleDetails example={example} />
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <p className="muted-text">登録されている実例はありません．</p>
+              )}
             </section>
 
             <section className="detail-section" aria-labelledby="sources-title">
