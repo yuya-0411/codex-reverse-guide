@@ -1,0 +1,121 @@
+import { describe, expect, it } from 'vitest'
+import type { CodexRecipe } from '../types/recipe'
+import {
+  createEmptySearchFilterState,
+  filterRecipes,
+  parseSearchFilterState,
+  serializeSearchFilterState,
+  type SearchFilterOptions,
+  type SearchFilterState,
+} from './filterRecipes'
+
+function makeRecipe(
+  id: string,
+  overrides: Partial<CodexRecipe> = {},
+): CodexRecipe {
+  return {
+    id,
+    title: `${id}のタイトル`,
+    summary: `${id}の概要`,
+    category: 'development',
+    keywords: [],
+    aliases: [],
+    surfaces: ['app'],
+    difficulty: 'beginner',
+    riskLevel: 'low',
+    status: 'general',
+    prerequisites: [],
+    inputs: [],
+    outputs: [{ id: 'code', label: 'ソースコード', description: '成果物です．' }],
+    steps: [],
+    cautions: [],
+    samplePrompts: [],
+    examples: [],
+    sources: [],
+    lastVerifiedAt: null,
+    ...overrides,
+  }
+}
+
+const options: SearchFilterOptions = {
+  categories: ['development', 'documentation'],
+  difficulties: ['beginner', 'intermediate', 'advanced'],
+  riskLevels: ['low', 'medium', 'high'],
+  statuses: ['official', 'verified', 'general', 'concept', 'experimental'],
+  surfaces: ['app', 'cli'],
+  outputs: ['ソースコード', 'README'],
+}
+
+describe('filterRecipes', () => {
+  const reactRecipe = makeRecipe('react', {
+    title: 'Reactアプリを作成する',
+    keywords: ['Webアプリ'],
+    difficulty: 'intermediate',
+    riskLevel: 'medium',
+    surfaces: ['app', 'cli'],
+  })
+  const readmeRecipe = makeRecipe('readme', {
+    title: 'READMEを作成する',
+    category: 'documentation',
+    outputs: [{ id: 'readme', label: 'README', description: 'READMEです．' }],
+  })
+
+  it('検索語と複数の異なるフィルタをANDで組み合わせる', () => {
+    const state: SearchFilterState = {
+      ...createEmptySearchFilterState(),
+      query: 'React',
+      categories: ['development'],
+      difficulties: ['intermediate'],
+      riskLevels: ['medium'],
+      surfaces: ['cli'],
+      outputs: ['ソースコード'],
+    }
+
+    expect(filterRecipes([readmeRecipe, reactRecipe], state)).toEqual([reactRecipe])
+  })
+
+  it('同じフィルタ内の複数値はORとして扱う', () => {
+    const state: SearchFilterState = {
+      ...createEmptySearchFilterState(),
+      categories: ['development', 'documentation'],
+    }
+
+    expect(filterRecipes([reactRecipe, readmeRecipe], state)).toEqual([
+      reactRecipe,
+      readmeRecipe,
+    ])
+  })
+
+  it('条件がない場合は全件を表示する', () => {
+    expect(
+      filterRecipes([reactRecipe, readmeRecipe], createEmptySearchFilterState()),
+    ).toEqual([reactRecipe, readmeRecipe])
+  })
+})
+
+describe('検索条件のURL変換', () => {
+  it('不正な値と未知のパラメータを無視する', () => {
+    const state = parseSearchFilterState(
+      'q=README&difficulty=unknown&difficulty=beginner&category=missing&x=1',
+      options,
+    )
+
+    expect(state.query).toBe('README')
+    expect(state.difficulties).toEqual(['beginner'])
+    expect(state.categories).toEqual([])
+  })
+
+  it('複数の条件をURLへ保存し，同じ状態へ復元する', () => {
+    const state: SearchFilterState = {
+      ...createEmptySearchFilterState(),
+      query: 'Web アプリ',
+      categories: ['development'],
+      difficulties: ['beginner', 'intermediate'],
+      surfaces: ['app'],
+      outputs: ['ソースコード'],
+    }
+
+    const serialized = serializeSearchFilterState(state)
+    expect(parseSearchFilterState(serialized, options)).toEqual(state)
+  })
+})

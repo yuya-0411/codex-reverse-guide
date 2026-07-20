@@ -1,0 +1,37 @@
+[
+  {
+    "id": "code-understanding",
+    "label": "コード理解",
+    "description": "既存コードの構造，責務，処理の流れを把握するための項目です．",
+    "order": 10,
+    "aliases": ["コードベース理解", "プロジェクト調査"]
+  },
+  {
+    "id": "debugging",
+    "label": "調査・修正",
+    "description": "不具合の再現，原因調査，修正，回帰確認を扱う項目です．",
+    "order": 20,
+    "aliases": ["バグ修正", "デバッグ"]
+  },
+  {
+    "id": "documentation",
+    "label": "文書作成",
+    "description": "READMEや開発文書を整備するための項目です．",
+    "order": 30,
+    "aliases": ["ドキュメント", "README"]
+  },
+  {
+    "id": "app-development",
+    "label": "アプリ開発",
+    "description": "Webアプリなどの設計，実装，検証を扱う項目です．",
+    "order": 40,
+    "aliases": ["Web開発", "フロントエンド"]
+  },
+  {
+    "id": "deployment",
+    "label": "公開・運用",
+    "description": "ビルド成果物の公開や継続的デプロイを扱う項目です．",
+    "order": 50,
+    "aliases": ["デプロイ", "GitHub Pages"]
+  }
+]

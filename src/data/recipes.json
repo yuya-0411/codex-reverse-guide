@@ -1,0 +1,590 @@
+[
+  {
+    "id": "understand-existing-project",
+    "title": "既存プロジェクトを理解する",
+    "summary": "変更を始める前に，開発規約，主要ファイル，モジュールの責務，処理の流れを整理します．",
+    "category": "code-understanding",
+    "keywords": ["既存プロジェクト", "コードベース", "構成", "調査", "依存関係"],
+    "aliases": ["リポジトリを理解する", "コードを読む", "プロジェクト構造を把握する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "beginner",
+    "riskLevel": "low",
+    "status": "general",
+    "prerequisites": [
+      "調査対象のリポジトリを読み取れること",
+      "プロジェクト固有のAGENTS.mdやREADMEを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "project-path",
+        "label": "対象プロジェクト",
+        "description": "調査するリポジトリまたはディレクトリです．",
+        "required": true
+      },
+      {
+        "id": "focus-area",
+        "label": "知りたい範囲",
+        "description": "機能，データフロー，ビルド方法など，重点的に確認したい範囲です．",
+        "required": false
+      }
+    ],
+    "outputs": [
+      {
+        "id": "project-map",
+        "label": "プロジェクト概要",
+        "description": "主要ディレクトリ，モジュールの責務，処理の流れをまとめた説明です．"
+      },
+      {
+        "id": "next-files",
+        "label": "次に読むファイル",
+        "description": "理解を深めるために確認すべきファイルの一覧です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "read-guidance",
+        "title": "開発規約を確認する",
+        "description": "AGENTS.md，README，主要な設定ファイルを読み，禁止事項と検証方法を把握します．",
+        "commands": []
+      },
+      {
+        "id": "map-files",
+        "title": "構成を一覧化する",
+        "description": "主要ディレクトリとエントリーポイントを確認し，役割ごとに整理します．",
+        "commands": ["rg --files"]
+      },
+      {
+        "id": "trace-flow",
+        "title": "処理の流れを追う",
+        "description": "対象機能の入口からデータ変換，出力までをファイル参照付きで追跡します．",
+        "commands": []
+      },
+      {
+        "id": "report-findings",
+        "title": "根拠と未確認事項を報告する",
+        "description": "確認できた事実，推測，次に読むファイルを分けてまとめます．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "read-only-first",
+        "level": "info",
+        "title": "最初は読み取りに限定する",
+        "description": "理解を依頼している段階では，明示的な依頼がない限りコードを変更しません．"
+      },
+      {
+        "id": "avoid-secrets",
+        "level": "warning",
+        "title": "秘密情報を出力しない",
+        "description": "設定ファイルを確認するときも，APIキーやトークンの内容を回答へ含めません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "map-project-prompt",
+        "title": "プロジェクト全体を把握する",
+        "prompt": "AGENTS.mdとREADMEを最初に読み，このプロジェクトの目的，主要ディレクトリ，実行の入口，データの流れ，検証コマンドを整理してください．コードは変更せず，確認できた事実と推測を分け，次に読むべきファイルを示してください．",
+        "note": "一般例です．リポジトリ固有の機密情報を入力しないでください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "frontend-onboarding",
+        "kind": "general",
+        "title": "フロントエンドの構成調査",
+        "summary": "画面表示までの流れを追い，変更候補を特定する例です．",
+        "scenario": "新しく参加した開発者が，トップページの表示処理を理解したい状況です．",
+        "expectedResult": "エントリーポイント，主要コンポーネント，スタイル，データ参照先が一覧化されます．",
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-codebase-onboarding",
+        "title": "Understand large codebases",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://developers.openai.com/codex/use-cases/codebase-onboarding",
+        "lastCheckedAt": "2026-07-20",
+        "note": "既存コードベースの処理やモジュールを理解するユースケースを確認した．本項目の詳細手順は本プロジェクトによる一般例である．"
+      }
+    ],
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "investigate-and-fix-bug",
+    "title": "バグを調査して修正する",
+    "summary": "症状を再現し，根拠を集め，影響範囲を絞った修正と回帰確認を行います．",
+    "category": "debugging",
+    "keywords": ["バグ", "不具合", "デバッグ", "原因調査", "修正", "回帰テスト"],
+    "aliases": ["不具合を直す", "エラーを調べる", "問題を修正する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "症状またはエラーメッセージを確認できること",
+      "対象プロジェクトの検証コマンドを実行できること"
+    ],
+    "inputs": [
+      {
+        "id": "symptom",
+        "label": "症状",
+        "description": "期待する動作と実際の動作，エラーメッセージです．",
+        "required": true
+      },
+      {
+        "id": "reproduction",
+        "label": "再現手順",
+        "description": "問題を再現するための入力，操作，環境条件です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "root-cause",
+        "label": "原因説明",
+        "description": "コード参照や検証結果に基づく原因の説明です．"
+      },
+      {
+        "id": "fix-and-evidence",
+        "label": "修正と検証結果",
+        "description": "影響範囲を限定した差分と，修正前後の確認結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "confirm-symptom",
+        "title": "症状と期待値を確認する",
+        "description": "報告内容，期待する動作，実行環境を整理します．",
+        "commands": []
+      },
+      {
+        "id": "reproduce-bug",
+        "title": "最小条件で再現する",
+        "description": "既存テストまたは安全な再現手順で，問題が実在することを確認します．",
+        "commands": []
+      },
+      {
+        "id": "trace-cause",
+        "title": "原因を追跡する",
+        "description": "エラー位置だけでなく，入力から失敗箇所までのデータの流れを追います．",
+        "commands": []
+      },
+      {
+        "id": "apply-minimal-fix",
+        "title": "最小限の修正を行う",
+        "description": "原因に対応する範囲だけを変更し，無関係なリファクタリングを避けます．",
+        "commands": []
+      },
+      {
+        "id": "verify-regression",
+        "title": "修正と回帰を確認する",
+        "description": "再現手順，関連テスト，ビルド，lintを実行し，結果を報告します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "preserve-user-changes",
+        "level": "warning",
+        "title": "既存変更を保持する",
+        "description": "調査対象外の未commit変更を上書きまたは破棄しません．"
+      },
+      {
+        "id": "avoid-unproven-fix",
+        "level": "caution",
+        "title": "未再現の修正を断定しない",
+        "description": "再現できない場合は，仮説と未確認事項を明示します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "debug-prompt",
+        "title": "再現から修正まで依頼する",
+        "prompt": "次の不具合を調査してください：［症状］．期待する動作は［期待値］で，再現手順は［手順］です．まず原因を根拠付きで説明し，影響範囲を限定して修正し，関連テスト，ビルド，lintを実行してください．無関係な変更は行わないでください．",
+        "note": "一般例です．本番の認証情報や個人情報を貼り付けないでください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "empty-state-bug",
+        "kind": "general",
+        "title": "空データ時の表示不具合",
+        "summary": "空配列で画面が例外終了する問題を調べる例です．",
+        "scenario": "検索結果が0件のときだけコンポーネントが例外終了します．",
+        "expectedResult": "再現テスト，原因箇所，最小修正，0件と通常件数の回帰確認が示されます．",
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-bug-triage",
+        "title": "Automate bug triage",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://developers.openai.com/codex/use-cases/automation-bug-triage",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Codexを利用したバグ整理のユースケースを確認した．修正手順と結果を保証する直接の出典ではないため，本項目は一般例とする．"
+      }
+    ],
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "create-readme",
+    "title": "READMEを作成する",
+    "summary": "既存コードと開発文書を根拠に，目的とクイックスタートを中心としたREADMEを作成します．",
+    "category": "documentation",
+    "keywords": ["README", "ドキュメント", "クイックスタート", "使い方", "文書"],
+    "aliases": ["READMEを書く", "利用手順をまとめる", "プロジェクト説明を作る"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "beginner",
+    "riskLevel": "low",
+    "status": "general",
+    "prerequisites": [
+      "プロジェクトの目的と対象利用者を確認できること",
+      "実際のセットアップと検証コマンドを確認できること"
+    ],
+    "inputs": [
+      {
+        "id": "project-purpose",
+        "label": "プロジェクトの目的",
+        "description": "誰が何を達成するためのプロジェクトかを示す情報です．",
+        "required": true
+      },
+      {
+        "id": "verified-commands",
+        "label": "確認済みコマンド",
+        "description": "インストール，起動，ビルド，テストに使用する実在のコマンドです．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "readme-file",
+        "label": "README.md",
+        "description": "概要，クイックスタート，主要文書への案内を含むREADMEです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "inspect-project",
+        "title": "プロジェクトの事実を確認する",
+        "description": "package.json，設定ファイル，既存文書から，目的と実行方法を確認します．",
+        "commands": []
+      },
+      {
+        "id": "design-outline",
+        "title": "構成を決める",
+        "description": "概要，必要条件，クイックスタート，主要機能，文書リンク，注意事項を整理します．",
+        "commands": []
+      },
+      {
+        "id": "write-readme",
+        "title": "簡潔に記述する",
+        "description": "初めて読む人が起動まで進める順番で，確認済みの情報だけを記述します．",
+        "commands": []
+      },
+      {
+        "id": "verify-instructions",
+        "title": "手順を検証する",
+        "description": "記載したコマンド，パス，リンクが現在のリポジトリと一致することを確認します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "do-not-invent-commands",
+        "level": "warning",
+        "title": "存在しない手順を書かない",
+        "description": "実行していないコマンドや未実装機能を，利用可能であるかのように記載しません．"
+      },
+      {
+        "id": "do-not-publish-secrets",
+        "level": "warning",
+        "title": "秘密情報を例示しない",
+        "description": "実際のAPIキー，トークン，内部URLをREADMEへ含めません．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "readme-prompt",
+        "title": "クイックスタート中心のREADMEを依頼する",
+        "prompt": "既存コードと文書を確認し，このプロジェクトのREADME.mdを作成してください．概要，前提条件，ローカル起動，品質確認，主要文書へのリンクを含めてください．コマンドはpackage.jsonなどで存在を確認し，未実装機能と推測は明記してください．",
+        "note": "一般例です．READMEの構成はプロジェクトの規約を優先してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "vite-readme",
+        "kind": "general",
+        "title": "ViteアプリのREADME",
+        "summary": "package.jsonを根拠に起動とビルド手順をまとめる例です．",
+        "scenario": "READMEがなく，新しい開発者がローカル起動方法を判断できません．",
+        "expectedResult": "必要なNode.js環境，npmコマンド，主要文書の場所が整理されます．",
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "unconfirmed-readme-source",
+        "title": "README作成に関するCodex公式出典",
+        "publisher": "未確認",
+        "kind": "unconfirmed",
+        "verificationStatus": "unverified",
+        "url": null,
+        "lastCheckedAt": null,
+        "note": "README作成手順を直接説明するCodex公式一次情報は，2026-07-20時点で確認できていない．本項目は一般的な文書作成例として扱う．"
+      }
+    ],
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "build-web-app",
+    "title": "Webアプリを作成する",
+    "summary": "要件と既存方針を確認し，最小構成から実装，ビルド，lintまで進めます．",
+    "category": "app-development",
+    "keywords": ["Webアプリ", "フロントエンド", "React", "TypeScript", "Vite", "レスポンシブ"],
+    "aliases": ["Webサイトを作る", "フロントエンドを実装する", "SPAを作る"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "目的，対象利用者，必要機能が整理されていること",
+      "採用技術と公開方法が決まっていること"
+    ],
+    "inputs": [
+      {
+        "id": "requirements",
+        "label": "要件",
+        "description": "画面，機能，対象外，対応環境，品質条件です．",
+        "required": true
+      },
+      {
+        "id": "technology-stack",
+        "label": "技術構成",
+        "description": "フレームワーク，言語，ビルドツール，パッケージ管理方法です．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "web-app-source",
+        "label": "Webアプリのソース",
+        "description": "要件に対応するソースコードと静的アセットです．"
+      },
+      {
+        "id": "validation-report",
+        "label": "検証結果",
+        "description": "ビルド，lint，必要なテストの実行結果です．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "confirm-scope",
+        "title": "要件と対象外を確認する",
+        "description": "実装対象，対象外，既存規約，変更可能なファイルを明確にします．",
+        "commands": []
+      },
+      {
+        "id": "create-minimal-structure",
+        "title": "最小構成を作る",
+        "description": "必要な依存関係だけを使い，エントリーポイントと基本レイアウトを構築します．",
+        "commands": []
+      },
+      {
+        "id": "implement-accessibly",
+        "title": "アクセシブルに実装する",
+        "description": "セマンティックHTML，キーボード操作，フォーカス表示，レスポンシブ表示を考慮します．",
+        "commands": []
+      },
+      {
+        "id": "validate-app",
+        "title": "品質を確認する",
+        "description": "プロジェクト指定のビルド，lint，テストを実行し，エラーを修正します．",
+        "commands": ["npm run build", "npm run lint"]
+      }
+    ],
+    "cautions": [
+      {
+        "id": "avoid-scope-creep",
+        "level": "caution",
+        "title": "要求外の機能を追加しない",
+        "description": "認証，API，データベースなどを，明示的な合意なしに追加しません．"
+      },
+      {
+        "id": "check-dependencies",
+        "level": "caution",
+        "title": "依存関係を最小限にする",
+        "description": "新しいパッケージは必要性，保守状況，ライセンスを確認して追加します．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "web-app-prompt",
+        "title": "仕様に沿ったWebアプリ作成を依頼する",
+        "prompt": "AGENTS.mdと仕様書を最初に確認し，［技術構成］で［目的］を満たすWebアプリを作成してください．［必要機能］を含め，［対象外］は実装しないでください．PCとスマートフォン，キーボード操作を考慮し，最後にビルドとlintを実行してください．",
+        "note": "一般例です．技術構成と検証コマンドは対象リポジトリに合わせて変更してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "static-guide-app",
+        "kind": "general",
+        "title": "静的ガイドアプリ",
+        "summary": "リポジトリ内JSONを表示する静的SPAを構築する例です．",
+        "scenario": "バックエンドなしで検索可能なガイドを公開したい状況です．",
+        "expectedResult": "静的ビルド可能なUI，データファイル，検証コマンドが整備されます．",
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-deploy-app-or-website",
+        "title": "Deploy an app or website",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://developers.openai.com/codex/use-cases/deploy-app-or-website",
+        "lastCheckedAt": "2026-07-20",
+        "note": "CodexでWebアプリを構築または更新するユースケースを確認した．本項目の技術選定と詳細手順は一般例である．"
+      }
+    ],
+    "lastVerifiedAt": null
+  },
+  {
+    "id": "publish-to-github-pages",
+    "title": "GitHub Pagesで公開する",
+    "summary": "静的ビルドのベースパスを設定し，GitHub Actionsから成果物をGitHub Pagesへ公開します．",
+    "category": "deployment",
+    "keywords": ["GitHub Pages", "公開", "デプロイ", "GitHub Actions", "Vite", "dist"],
+    "aliases": ["Pagesへデプロイする", "静的サイトを公開する", "Viteアプリを公開する"],
+    "surfaces": ["app", "cli", "ide-extension", "cloud"],
+    "difficulty": "intermediate",
+    "riskLevel": "medium",
+    "status": "general",
+    "prerequisites": [
+      "GitHubリポジトリの管理権限があること",
+      "ローカルで本番ビルドが成功すること",
+      "公開される内容に秘密情報が含まれていないこと"
+    ],
+    "inputs": [
+      {
+        "id": "repository-name",
+        "label": "リポジトリ名",
+        "description": "GitHub Pagesのプロジェクトサイトでベースパスとなる名前です．",
+        "required": true
+      },
+      {
+        "id": "build-directory",
+        "label": "ビルド出力先",
+        "description": "Pages artifactとしてアップロードするディレクトリです．",
+        "required": true
+      }
+    ],
+    "outputs": [
+      {
+        "id": "pages-workflow",
+        "label": "Pages workflow",
+        "description": "mainブランチへのpushでビルドとデプロイを行うworkflowです．"
+      },
+      {
+        "id": "published-site",
+        "label": "公開サイト",
+        "description": "リポジトリ名をサブパスに持つGitHub Pagesサイトです．"
+      }
+    ],
+    "steps": [
+      {
+        "id": "set-base-path",
+        "title": "ベースパスを設定する",
+        "description": "Viteのbaseを`/リポジトリ名/`に設定し，サブパス配信へ対応します．",
+        "commands": []
+      },
+      {
+        "id": "build-locally",
+        "title": "ローカルビルドを確認する",
+        "description": "lockfileから依存関係を導入し，本番ビルドと生成HTMLのアセットパスを確認します．",
+        "commands": ["npm ci", "npm run build"]
+      },
+      {
+        "id": "configure-workflow",
+        "title": "Pages workflowを作成する",
+        "description": "読取，Pages書込，IDトークンの権限を設定し，distをartifactとしてデプロイします．",
+        "commands": []
+      },
+      {
+        "id": "enable-pages",
+        "title": "GitHub Pagesを有効化する",
+        "description": "GitHubのSettingsで公開元をGitHub Actionsに設定します．",
+        "commands": []
+      },
+      {
+        "id": "verify-deployment",
+        "title": "公開結果を確認する",
+        "description": "Actionsの完了，公開URL，JavaScriptとCSSの読み込みを確認します．",
+        "commands": []
+      }
+    ],
+    "cautions": [
+      {
+        "id": "public-build-content",
+        "level": "warning",
+        "title": "ビルド成果物は公開される",
+        "description": "環境変数を含め，クライアントへ同梱した値は秘密情報として扱えません．"
+      },
+      {
+        "id": "repository-settings-required",
+        "level": "caution",
+        "title": "GitHub側の設定が必要",
+        "description": "Pagesサイトが未有効の場合，リポジトリ管理者が公開元をGitHub Actionsに設定する必要があります．"
+      }
+    ],
+    "samplePrompts": [
+      {
+        "id": "github-pages-prompt",
+        "title": "GitHub Pages公開構成を依頼する",
+        "prompt": "このViteアプリをGitHub Pagesへ公開できるようにしてください．リポジトリ名は［リポジトリ名］で，mainへのpushを契機にnpm ciとnpm run buildを実行し，distをデプロイしてください．必要最小限のpermissionsを設定し，ローカルビルド，アセットパス，YAML構文を確認してください．commitとpushは行わないでください．",
+        "note": "一般例です．Actionの版とGitHub Pagesの最新仕様は実施時に公式情報で再確認してください．"
+      }
+    ],
+    "examples": [
+      {
+        "id": "vite-project-pages",
+        "kind": "general",
+        "title": "Viteのプロジェクトサイト公開",
+        "summary": "リポジトリ名をベースパスとして静的成果物を公開する例です．",
+        "scenario": "Viteアプリを`https://ユーザー名.github.io/リポジトリ名/`で公開します．",
+        "expectedResult": "mainへのpush後にbuildとdeployが順に実行され，サブパスからアセットが読み込まれます．",
+        "verifiedAt": null
+      }
+    ],
+    "sources": [
+      {
+        "id": "openai-deploy-site-use-case",
+        "title": "Deploy an app or website",
+        "publisher": "OpenAI",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://developers.openai.com/codex/use-cases/deploy-app-or-website",
+        "lastCheckedAt": "2026-07-20",
+        "note": "CodexでアプリやWebサイトを公開するユースケースを確認した．GitHub Pages固有の構成を保証する出典ではない．"
+      },
+      {
+        "id": "github-custom-pages-workflow",
+        "title": "Using custom workflows with GitHub Pages",
+        "publisher": "GitHub",
+        "kind": "official",
+        "verificationStatus": "verified",
+        "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages",
+        "lastCheckedAt": "2026-07-20",
+        "note": "Pages artifact，deploy job，必要権限，environmentの公式仕様を確認した．"
+      }
+    ],
+    "lastVerifiedAt": null
+  }
+]

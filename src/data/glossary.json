@@ -1,0 +1,44 @@
+[
+  {
+    "id": "status-official",
+    "term": "公式情報",
+    "definition": "公式一次情報に記載された内容を，出典と最終確認日付きで示す状態です．",
+    "aliases": ["official"],
+    "relatedIds": ["status-verified"]
+  },
+  {
+    "id": "status-verified",
+    "term": "検証済み情報",
+    "definition": "本プロジェクトで検証条件，手順，結果を確認した内容です．",
+    "aliases": ["verified"],
+    "relatedIds": ["status-official", "status-experimental"]
+  },
+  {
+    "id": "status-general",
+    "term": "一般例",
+    "definition": "一般的な作業例であり，特定環境での結果を保証しない内容です．",
+    "aliases": ["general"],
+    "relatedIds": ["status-concept"]
+  },
+  {
+    "id": "status-concept",
+    "term": "構想例",
+    "definition": "未検証のアイデアや将来像であり，現在利用できる公式機能を示すものではありません．",
+    "aliases": ["concept"],
+    "relatedIds": ["status-general", "status-experimental"]
+  },
+  {
+    "id": "status-experimental",
+    "term": "実験的情報",
+    "definition": "限定された条件で試行中であり，再現性や一般利用への適合を確認している段階の内容です．",
+    "aliases": ["experimental"],
+    "relatedIds": ["status-verified", "status-concept"]
+  },
+  {
+    "id": "surface",
+    "term": "サーフェス",
+    "definition": "Codex app，CLI，IDE拡張など，利用者がCodexを操作する場所を表します．",
+    "aliases": ["surface", "利用環境"],
+    "relatedIds": []
+  }
+]
