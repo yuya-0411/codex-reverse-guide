@@ -2,255 +2,168 @@
 
 ## 1．目的
 
-逆引きコンテンツをUIから分離し，検索，詳細表示，手順書生成，情報更新の確認を一貫して行えるようにする．第1版では，JSONまたはTypeScriptファイルをビルド時にアプリへ同梱する．採用形式は実装開始時に確定する．
+逆引きコンテンツをUIから分離し，検索，詳細表示，手順書生成，出典確認を一貫して行えるようにする．第1版ではJSONをコンテンツの正本とし，TypeScript型とビルド前のデータ検証で整合性を保つ．
 
-## 2．設計原則
+## 2．関連ファイル
 
-- IDは永続的かつ一意とし，表示名を変更しても変えない．
+| ファイル | 役割 |
+| --- | --- |
+| `src/types/recipe.ts` | 逆引き項目，カテゴリ，実例，出典，用語のTypeScript型 |
+| `src/data/recipes.json` | 逆引き項目 |
+| `src/data/categories.json` | カテゴリマスター |
+| `src/data/glossary.json` | 画面や文書で使う用語 |
+| `scripts/validate-data.mjs` | JSONの実行時検証 |
+
+`npm run validate:data`で3つのJSONを検証する．`npm run build`も最初に同じ検証を実行するため，不正なデータは公開ビルドへ進まない．
+
+## 3．設計原則
+
+- IDは小文字英数字とハイフンからなる永続的な値とし，表示名を変更しても変えない．
 - 日付は`YYYY-MM-DD`形式とする．
-- URLは`https://`を原則とする．
-- 各逆引き項目は，少なくとも1件の出典と最終確認日を持つ．
-- 情報分類は列挙値とし，任意の文字列を許可しない．
-- 実例と構想例は同じ配列へ混在させず，型または`kind`で明確に区別する．
-- 表示順に依存する参照ではなく，IDで関連付ける．
-- Markdownやプレーンテキストを基本とし，任意HTMLは保存しない．
+- 確認済み出典のURLは`https://`とする．
+- 情報分類，難易度，リスク，注意事項の重要度は列挙値とする．
+- 実例は`kind`，出典は`verificationStatus`による判別unionとする．
+- 未確認出典はURLと確認日を`null`にし，未確認理由を`note`へ記録する．
+- 任意HTMLは保存せず，プレーンテキストを基本とする．
+- 未知の追加フィールドを検証で一律拒否せず，将来の段階的な拡張を可能にする．
 
-## 3．概念モデル
+## 4．概念モデル
 
 ```text
-ReverseEntry
- ├─ CategoryId[]
- ├─ Source[]
- ├─ Caution[]
- ├─ PromptExample[]
- ├─ UsageExample[]
- ├─ ConceptExample[]
- └─ ProcedureTemplate?
-     ├─ TemplateField[]
-     └─ ProcedureStepTemplate[]
+CodexRecipe
+ ├─ category -> Category.id
+ ├─ inputs[]
+ ├─ outputs[]
+ ├─ steps[]
+ ├─ cautions[]
+ ├─ samplePrompts[]
+ ├─ examples[] -> RecipeExample
+ └─ sources[] -> Source
+
+GlossaryEntry
+ └─ relatedIds[] -> GlossaryEntry.id
 ```
 
-カテゴリは独立した`Category`として管理し，`ReverseEntry.categoryIds`から参照する．
+カテゴリは独立したマスターとして管理し，逆引き項目の`category`からIDで参照する．第1版は単一カテゴリとし，複数カテゴリが必要になった場合は互換性と移行方法を定めてから変更する．
 
-## 4．TypeScript型案
+## 5．CodexRecipe
 
-次は設計上の型案であり，アプリ本体の実装コードではない．実装時に検証ライブラリの採否を含めて調整する．
+| 項目 | 型 | 必須 | 規則 |
+| --- | --- | --- | --- |
+| `id` | `string` | 必須 | 全逆引き項目で一意 |
+| `title` | `string` | 必須 | 日本語の表示名 |
+| `summary` | `string` | 必須 | 一覧表示向けの概要 |
+| `category` | `string` | 必須 | 存在する`Category.id` |
+| `keywords` | `string[]` | 必須 | 1件以上 |
+| `aliases` | `string[]` | 必須 | 表記揺れや別名．なければ空配列 |
+| `surfaces` | `string[]` | 必須 | 利用可能なCodexサーフェスを1件以上指定 |
+| `difficulty` | `Difficulty` | 必須 | `beginner`，`intermediate`，`advanced` |
+| `riskLevel` | `RiskLevel` | 必須 | `low`，`medium`，`high` |
+| `status` | `RecipeStatus` | 必須 | 情報分類を表す5値 |
+| `prerequisites` | `string[]` | 必須 | 前提がなければ空配列 |
+| `inputs` | `RecipeInput[]` | 必須 | 入力がなければ空配列 |
+| `outputs` | `RecipeOutput[]` | 必須 | 1件以上 |
+| `steps` | `RecipeStep[]` | 必須 | 1件以上 |
+| `cautions` | `RecipeCaution[]` | 必須 | 注意がなければ空配列 |
+| `samplePrompts` | `SamplePrompt[]` | 必須 | 1件以上 |
+| `examples` | `RecipeExample[]` | 必須 | 例がなければ空配列 |
+| `sources` | `Source[]` | 必須 | 1件以上 |
+| `lastVerifiedAt` | `string \| null` | 必須 | 項目全体の最終検証日．未検証は`null` |
+| `extensions` | `Record<string, unknown>` | 任意 | 将来拡張用 |
 
-```ts
-type InformationKind =
-  | "official"
-  | "verified"
-  | "general-example"
-  | "concept";
+### status
 
-type CautionLevel = "info" | "caution" | "warning";
-
-interface Category {
-  id: string;
-  label: string;
-  description: string;
-  order: number;
-}
-
-interface Source {
-  id: string;
-  title: string;
-  publisher: string;
-  url: string;
-  kind: "official" | "primary" | "secondary";
-  lastCheckedAt: string;
-  note?: string;
-}
-
-interface Verification {
-  environment: string;
-  procedure: string[];
-  result: string;
-  verifiedAt: string;
-}
-
-interface Caution {
-  id: string;
-  level: CautionLevel;
-  title: string;
-  body: string;
-}
-
-interface PromptExample {
-  id: string;
-  title: string;
-  prompt: string;
-  placeholders: string[];
-  note?: string;
-}
-
-interface UsageExample {
-  id: string;
-  kind: "verified" | "general-example";
-  title: string;
-  summary: string;
-  prerequisites: string[];
-  actions: string[];
-  result: string;
-  checkedAt?: string;
-  sourceIds: string[];
-}
-
-interface ConceptExample {
-  id: string;
-  kind: "concept";
-  title: string;
-  expectedUse: string;
-  unverifiedPoints: string[];
-  constraints: string[];
-}
-
-interface TemplateField {
-  id: string;
-  label: string;
-  description?: string;
-  inputType: "single-line" | "multi-line" | "select";
-  required: boolean;
-  defaultValue?: string;
-  options?: string[];
-  placeholder?: string;
-}
-
-interface ProcedureStepTemplate {
-  id: string;
-  titleTemplate: string;
-  bodyTemplate: string;
-  cautionIds: string[];
-}
-
-interface ProcedureTemplate {
-  id: string;
-  title: string;
-  description: string;
-  fields: TemplateField[];
-  prerequisiteTemplates: string[];
-  steps: ProcedureStepTemplate[];
-  markdownFileNameTemplate: string;
-}
-
-interface ReverseEntry {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string;
-  informationKind: InformationKind;
-  categoryIds: string[];
-  keywords: string[];
-  purpose: string;
-  prerequisites: string[];
-  body: string;
-  cautions: Caution[];
-  promptExamples: PromptExample[];
-  usageExamples: UsageExample[];
-  conceptExamples: ConceptExample[];
-  sources: Source[];
-  verification?: Verification;
-  procedureTemplate?: ProcedureTemplate;
-  lastCheckedAt: string;
-  createdAt: string;
-  updatedAt: string;
-  status: "draft" | "published" | "archived";
-}
-```
-
-## 5．項目ごとの規則
-
-### ReverseEntry
-
-| 項目 | 必須 | 規則 |
+| 値 | 意味 | 必須条件 |
 | --- | --- | --- |
-| `id` | 必須 | 一意の固定ID．例：`entry-001` |
-| `slug` | 必須 | URLやファイル名に利用可能な一意のASCII文字列 |
-| `title` | 必須 | 一覧と詳細に表示する日本語名 |
-| `summary` | 必須 | 一覧表示向けの短い説明 |
-| `informationKind` | 必須 | 4分類のいずれか |
-| `categoryIds` | 必須 | 存在するカテゴリIDを1件以上指定する |
-| `keywords` | 必須 | 検索用の語と表記揺れを1件以上指定する |
-| `purpose` | 必須 | 利用者が達成する目的 |
-| `prerequisites` | 必須 | 前提がなければ空配列 |
-| `body` | 必須 | 詳細本文．Markdownまたはプレーンテキスト |
-| `cautions` | 必須 | 注意がなければ空配列 |
-| `promptExamples` | 必須 | サンプルがなければ空配列 |
-| `usageExamples` | 必須 | 実例がなければ空配列 |
-| `conceptExamples` | 必須 | 構想例がなければ空配列 |
-| `sources` | 必須 | 1件以上．出典なしの公開を許可しない |
-| `verification` | 条件付き | `informationKind`が`verified`の場合は必須 |
-| `procedureTemplate` | 任意 | 手順書を生成できる項目に設定する |
-| `lastCheckedAt` | 必須 | 項目全体の最終確認日 |
-| `status` | 必須 | 公開ビルドには`published`のみ含める |
+| `official` | 公式一次情報を直接反映した内容 | 確認済み公式出典と`lastVerifiedAt`が必要 |
+| `verified` | 本プロジェクトで条件と結果を検証した内容 | `lastVerifiedAt`が必要 |
+| `general` | 一般的な作業例であり，結果を保証しない内容 | 未検証の場合は`lastVerifiedAt: null` |
+| `concept` | 未検証の構想や将来像 | 現行機能と誤認させない説明が必要 |
+| `experimental` | 限定条件で試行中の内容 | 条件と観測結果を実例側に記録する |
 
-### Source
+`status`は情報の確からしさを表す．公開・下書き・廃止などの編集状態とは分離する．編集状態が必要になった場合は，`publicationState`などの別フィールドとして追加する．
 
-- `lastCheckedAt`は，リンクへ最後にアクセスした日ではなく，当該記述との整合性を確認した日とする．
-- 公式情報の根拠には，可能な限り`kind: "official"`の出典を含める．
-- リンク切れでも履歴上必要な出典は削除せず，`note`へ状態を記録し，代替出典を追加する．
-- 1つの出典を複数項目で共有する構造は，将来の件数増加時に検討する．第1版案では項目内に保持する．
+## 6．カテゴリ
 
-### ProcedureTemplate
+`Category`は次を持つ．
 
-- テンプレート中の置換トークンは`{{fieldId}}`形式を候補とする．正式な構文は実装開始前に確定する．
-- トークンに対応する`TemplateField.id`が存在しなければならない．
-- 置換値は文字列として扱い，HTMLとして解釈しない．
-- 必須フィールドが空の場合は生成完了扱いにせず，エラーを表示する．
-- Markdown出力時は，見出し，リスト，コードブロックを壊さないエスケープ方針を定める．
+- `id`：一意の固定ID．
+- `label`：画面に表示する日本語名．
+- `description`：対象範囲の説明．
+- `order`：0以上の整数による表示順．
+- `aliases`：検索や移行に使う別名．
+- `extensions`：任意の将来拡張領域．
 
-## 6．検証規則
+## 7．実例
 
-ビルドまたはテスト時に，少なくとも次を検証する．
+`RecipeExample`は`kind`による判別unionである．事実と構想を同じ形で扱わない．
 
-- `id`と`slug`が全項目で一意である．
-- 必須文字列が空でない．
-- 日付が`YYYY-MM-DD`形式であり，実在する日付である．
-- `lastCheckedAt`が未来日でない．
-- `updatedAt`が`createdAt`より前でない．
-- `categoryIds`と`cautionIds`の参照先が存在する．
-- すべての公開項目に出典が1件以上ある．
-- `verified`項目に検証情報がある．
-- `official`項目に公式出典がある．
-- 構想例の`kind`が`concept`である．
-- URLが許可したスキームを使用する．
-- テンプレートの全トークンに対応するフィールドがある．
-- `published`の本文に未解決のプレースホルダーや秘密情報らしい文字列がない．
+| kind | 用途 | 日付 |
+| --- | --- | --- |
+| `verified` | 条件と結果を本プロジェクトで確認した実例 | `verifiedAt`必須 |
+| `general` | 結果を保証しない一般例 | `verifiedAt: null` |
+| `concept` | 未検証の構想例 | `verifiedAt: null`，未検証事項と制約が必須 |
+| `experimental` | 限定条件での試行例 | `verifiedAt`は日付または`null` |
 
-## 7．検索用データ
+一般例では`scenario`と`expectedResult`，構想例では`expectedUse`，`unverifiedPoints`，`constraints`を記録する．検証済み実例では`result`，`verificationConditions`，`verifiedAt`を記録する．
 
-初期版は，`title`，`summary`，`keywords`，カテゴリ名，`body`，`promptExamples.prompt`を正規化してブラウザ内で照合する．元データは保持し，検索用に次の処理を検討する．
+## 8．出典
 
-- Unicode正規化
-- 英字の小文字化
-- 全角・半角空白の統一
-- 連続空白の圧縮
-- 必要最小限の表記揺れ辞書
+`Source`は`verificationStatus`による判別unionである．
 
-日本語の形態素解析は第1版の必須要件としない．データ件数と検索品質を確認してから採否を決める．
+### 確認済み出典
 
-## 8．生成される手順書
+- `verificationStatus`は`verified`とする．
+- `url`は有効なHTTPS URLとする．
+- `lastCheckedAt`へ，記述との整合性を最後に確認した日を記録する．
+- `kind`は`official`，`primary`，`secondary`のいずれかとする．
+- 出典が項目の全手順を直接裏付けない場合は，その範囲を`note`へ明記する．
 
-手順書はコンテンツデータそのものではなく，`ProcedureTemplate`と利用者入力からブラウザ内で一時生成する．標準構成は次のとおりとする．
+### 未確認出典
 
-1. タイトル
-2. 目的
-3. 情報分類と生成日
-4. 前提条件
-5. 手順
-6. 注意事項
-7. サンプルプロンプト
-8. 出典と最終確認日
+- `verificationStatus`は`unverified`とする．
+- `kind`は`unconfirmed`とする．
+- `url`と`lastCheckedAt`は`null`とする．
+- 未確認である理由と，項目を一般例または構想例として扱う旨を`note`へ記録する．
 
-利用者入力は永続化せず，解析用途にも送信しない．将来ローカル保存を追加する場合は，保存範囲，削除方法，機密情報への注意を別途仕様化する．
+未確認出典を持つデータは，確認済み情報として表示してはならない．公開用データへ含める場合は，画面でも未確認ラベルを明示する．
 
-## 9．未決定事項
+## 9．検証規則
 
-- JSONとTypeScriptのどちらを正本とするか
-- 実行時検証ライブラリを採用するか
-- 共通出典を別ファイルへ正規化する時期
-- Markdown本文の許可記法とサニタイズ方式
-- 検索用の表記揺れ辞書と順位付け
-- 情報の確認期限と期限切れ表示の基準
-- IDとslugの命名規則の詳細
-- 手順テンプレートの置換構文とエスケープ規則
+`scripts/validate-data.mjs`は，少なくとも次を検出する．
+
+- 3つのJSONの構文エラー．
+- 逆引き項目，カテゴリ，用語，および各項目内のID重複．
+- 必須文字列，必須配列，boolean値の欠落または型違い．
+- 存在しないカテゴリ参照と用語参照．
+- `status`，`difficulty`，`riskLevel`，`kind`などの不正な列挙値．
+- `YYYY-MM-DD`でない日付，実在しない日付，未来日．
+- 確認済み出典の不正URLと確認日の欠落．
+- 未確認出典にURLまたは確認日が設定された状態．
+- `official`または`verified`項目の最終検証日欠落．
+- `official`項目の確認済み公式出典欠落．
+- 実例種別ごとの必須項目欠落．
+
+検証成功時は，逆引き項目，カテゴリ，用語の件数を表示する．失敗時はすべての検出結果を表示し，終了コード1を返す．
+
+## 10．検索用データ
+
+第1版のキーワード検索対象は，`title`，`summary`，`keywords`，`aliases`とする．元データは保持し，検索時にUnicode正規化，英字の小文字化，空白の統一を行う．日本語の形態素解析は第1版の必須要件としない．
+
+絞り込みには`category`，`difficulty`，`riskLevel`，`status`，`surfaces`，`outputs[].label`を使用する．同じフィルタ内はOR，異なるフィルタと検索語の間はANDとして扱う．フィルタ用の値をJSONへ重複して追加せず，既存フィールドから選択肢を生成する．
+
+## 11．拡張方針
+
+- 新しい任意情報は，既存利用側を壊さない任意フィールドまたは`extensions`から始める．
+- 新しい列挙値は，TypeScript型，検証処理，語彙，表示仕様を同じ変更で更新する．
+- 必須フィールドの追加や型変更では，既存JSONの移行手順とスキーマ版管理を先に決める．
+- カテゴリIDや項目IDを変更する場合は，新旧IDの対応を残す．
+
+## 12．未決定事項
+
+- JSON Schemaなど，外部ツールでも利用できる形式を併設するか．
+- `publicationState`とスキーマバージョンを導入する時期．
+- サーフェスの追加・廃止に対応するマスターを別JSONへ分離するか．
+- 出典確認の有効期限と期限切れ表示の基準．
+- 1項目へ複数カテゴリを設定する必要性．
+- データ件数増加時に出典を共通マスターへ分離するか．
